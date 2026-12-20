@@ -20,6 +20,7 @@ A free, open-source simulator that plays thousands of games of Rummikub between 
 | Link | Lineup |
 |---|---|
 | [`?lineup=H,D,A,B`](https://mwell45r.github.io/rummikub-strategy-lab/?lineup=H,D,A,B) | Mixed table: Hoarder, Dumper, Hybrid A, Hybrid B |
+| [`?lineup=H,H,B,B`](https://mwell45r.github.io/rummikub-strategy-lab/?lineup=H,H,B,B) | My family's table: two Hoarders (me and my cousin), two Hybrid Bs |
 | [`?lineup=H,H,H,H`](https://mwell45r.github.io/rummikub-strategy-lab/?lineup=H,H,H,H) | Four Hoarders |
 | [`?lineup=AH,AH,AH,AH`](https://mwell45r.github.io/rummikub-strategy-lab/?lineup=AH,AH,AH,AH) | Four Adaptive Hoarders |
 | [`?lineup=AH,H,H,H`](https://mwell45r.github.io/rummikub-strategy-lab/?lineup=AH,H,H,H) | One Adaptive Hoarder vs three Hoarders (not tested in the article — try it) |
