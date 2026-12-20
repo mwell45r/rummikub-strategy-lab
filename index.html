@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Rummikub Strategy Lab</title>
+<meta name="description" content="A free, seeded Rummikub simulator. Pick a strategy for each seat, watch games turn by turn, and run thousands of games to compare win rates.">
+<meta property="og:title" content="Rummikub Strategy Lab">
+<meta property="og:description" content="What happens when everyone at the table starts hoarding? Pick the strategies and run the games yourself.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='2' width='18' height='26' rx='3' fill='%23fffef7' stroke='%23c5ccb7'/%3E%3Ctext x='12' y='21' font-size='15' font-weight='800' text-anchor='middle' fill='%23b32138' font-family='sans-serif'%3E7%3C/text%3E%3Crect x='12' y='5' width='18' height='26' rx='3' fill='%23fffef7' stroke='%23c5ccb7'/%3E%3Ctext x='21' y='24' font-size='15' font-weight='800' text-anchor='middle' fill='%23165cac' font-family='sans-serif'%3E8%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#132e2b;--muted:#5d716d;--line:#d4dfda;--paper:#f3f6f3;--green:#006c51;--mint:#bde7b5;--red:#b32138;--blue:#165cac;--orange:#b45100;--black:#252d36;--h:#8d5c36;--d:#167c66;--a:#5968ae;--b:#a65383;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);font-size:16px}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select,input[type=checkbox],input[type=range]{cursor:pointer}button{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);padding:.62rem .9rem;font-weight:650;transition:background .15s,transform .15s}button:hover:not(:disabled){background:#e9f2eb;transform:translateY(-1px)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--green);border-color:var(--green);color:#fff}button.primary:hover{background:#005a43}button.turbo{background:var(--ink);border-color:var(--ink);color:#fff}button.turbo:hover{background:#274b44}input,select{border:1px solid #b6c9c0;border-radius:6px;background:white;padding:.5rem .55rem;color:var(--ink);min-width:0}select{appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23132e2b' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .45rem center}input[type=checkbox]{accent-color:var(--green);width:18px;height:18px}input[type=range]{accent-color:var(--green);padding:0;width:132px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2d8dbb;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,2.5vw,2.15rem);font-weight:750;letter-spacing:-.055em}h2{font-size:1.05rem;letter-spacing:-.02em}h3{font-size:1rem}small,.small{font-size:.8125rem}.muted{color:var(--muted)}.mono{font-variant-numeric:tabular-nums}.caps{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}.app{max-width:1680px;padding:24px 30px 36px;margin:auto}.masthead{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}.brand{display:flex;gap:14px;align-items:center}.brand-mark{display:flex;gap:3px;transform:rotate(-6deg)}.brand-mark span{width:21px;height:31px;display:grid;place-items:center;background:#fff;border:1px solid #ccd8d0;border-bottom:3px solid #b9c9be;border-radius:4px;font-weight:800;font-size:1rem}.brand-mark span:first-child{color:var(--red)}.brand-mark span:last-child{color:var(--blue)}.subtitle{margin-top:4px;color:var(--muted);font-size:.875rem}.badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:99px;background:#e0ebe3;font-size:.75rem;font-weight:700;letter-spacing:.04em;white-space:nowrap}.controlbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;background:white;border:1px solid var(--line);border-radius:11px 11px 0 0}.divider{height:28px;width:1px;background:var(--line);margin:0 4px}.speed{display:flex;gap:10px;align-items:center;margin-left:8px;font-size:.875rem}.speed output{min-width:78px}.turbo-box{display:flex;gap:7px;align-items:center;margin-left:auto}.turbo-box input{width:94px}.settings{padding:12px 16px;background:#eaf0eb;border:1px solid var(--line);border-top:0;border-radius:0 0 11px 11px}.settings summary{font-size:.875rem;cursor:pointer;font-weight:600}.settings-content{display:flex;flex-wrap:wrap;gap:15px;align-items:end;margin-top:14px}.field{display:flex;flex-direction:column;gap:5px;font-size:.8125rem}.field input[type=text]{width:180px}.field input[type=number]{width:100px}.checkfield{flex-direction:row;align-items:center;padding-bottom:7px}.settings-note{font-size:.8125rem;color:var(--muted);margin-top:10px}.statusline{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:52px;padding:13px 2px;font-size:.875rem}.status-main{display:flex;align-items:center;gap:9px}.status-light{width:8px;height:8px;border-radius:50%;background:#99aca1;flex:none}.running .status-light{background:#0d8a63;box-shadow:0 0 0 4px #d5eade}.status-detail{font-size:.8125rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}.play-space{min-width:0}.board{background:#124b40;border:1px solid #0b3c33;border-radius:14px;min-height:315px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff1a}.board-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:19px 22px;border-bottom:1px solid #ffffff20;color:#f0f9ee}.board-head h2{font-weight:550}.board-caption{font-size:.8125rem;color:#bfd4c9;margin-top:4px}.pool-pill{font-size:.8125rem;border:1px solid #ffffff36;padding:8px 11px;border-radius:6px;background:#ffffff0b;font-weight:650;white-space:nowrap}.pool-pill.empty{color:#ffe1a8;background:#64431c;border-color:#a87e42}.sets{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:16px 19px;min-height:244px;padding:24px 22px}.table-set{display:flex;gap:3px;align-items:center;position:relative;padding:0 0 12px;max-width:100%;flex-wrap:wrap}.table-set:after{content:attr(data-kind);position:absolute;left:0;bottom:-4px;color:#b2cec1;font-size:.625rem;text-transform:uppercase;letter-spacing:.12em}.empty-table{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:190px;text-align:center;color:#dcece0}.empty-table .ghost-tiles{display:flex;gap:6px;margin-bottom:18px}.ghost-tiles i{width:30px;height:42px;border:1px solid #ffffff30;border-radius:4px;display:grid;place-items:center;font-style:normal;font-weight:600;color:#ffffff50}.empty-table p{font-size:.9375rem}.empty-table small{margin-top:7px;max-width:330px;color:#b2cec1;line-height:1.5}.tile{display:inline-flex;position:relative;align-items:center;justify-content:center;flex:none;width:30px;height:42px;border-radius:4px;background:#fffef7;border:1px solid #dedfd3;border-bottom:3px solid #c5ccb7;box-shadow:0 1px 2px #00000016;font-size:1.2rem;line-height:1;font-weight:750;font-variant-numeric:tabular-nums;user-select:none}.tile:after{content:attr(data-color);position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:5px;line-height:1;opacity:.55;letter-spacing:.03em}.tile.red{color:var(--red)}.tile.blue{color:var(--blue)}.tile.black{color:var(--black)}.tile.orange{color:var(--orange)}.tile.joker{color:#715aa2;font-size:1.25rem}.tile.new-tile{outline:2px solid #d3ee9f;outline-offset:2px}.tile .joker-as{position:absolute;font-size:.5rem;bottom:3px;font-weight:700;line-height:1}.racks{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}.rack-card{border:1px solid var(--line);border-radius:10px;background:white;padding:16px;min-width:0;border-top:3px solid var(--player)}.rack-card.current{outline:2px solid var(--player);outline-offset:1px;background:#fcfefb}.rack-card.winner{background:#eaf6e5;outline:2px solid #75a45e}.rack-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.rack-name{display:flex;align-items:center;gap:8px}.avatar{display:grid;place-items:center;width:27px;height:27px;background:var(--player);color:#fff;border-radius:50%;font-size:.75rem;font-weight:700}.rack-count{font-size:1.2rem;letter-spacing:-.04em;font-weight:750}.rack-count small{font-size:.75rem;font-weight:500;letter-spacing:0}.rack-desc{font-size:.75rem;color:var(--muted);margin:7px 0 12px;display:flex;justify-content:space-between;gap:8px}.rack-tiles{display:flex;flex-wrap:wrap;gap:4px;min-height:42px;max-height:234px;overflow:auto;padding:2px 2px 5px}.rack-foot{border-top:1px solid #e5ebe6;margin-top:10px;padding-top:10px;font-size:.75rem;display:flex;gap:8px;justify-content:space-between;color:var(--muted)}.pass-tag{color:#9a5720;font-weight:750}.turn-tag{color:var(--green);font-weight:750}.scorecard{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.panel-head{padding:18px 18px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.panel-head small{color:var(--muted)}.metric-main{display:flex;justify-content:space-between;align-items:baseline;margin:19px 18px 20px}.metric-main strong{font-size:2.3rem;font-weight:650;letter-spacing:-.05em}.metric-main span{color:var(--muted);font-size:.8125rem}.win-row{margin:18px}.win-title{display:flex;justify-content:space-between;font-size:.875rem;gap:8px;align-items:baseline}.win-title strong{font-size:.875rem}.win-title span{font-variant-numeric:tabular-nums;font-size:.8125rem}.bar-track{background:#eaf0eb;height:7px;border-radius:99px;overflow:hidden;margin:8px 0 7px}.bar-fill{height:100%;border-radius:99px;background:var(--player);min-width:0;transition:width .2s}.win-breakdown{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:var(--muted)}.stats-grid{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;margin-top:20px}.stat{padding:16px 18px;border-bottom:1px solid #e7ede8}.stat:nth-child(odd){border-right:1px solid #e7ede8}.stat strong{display:block;font-size:1.3rem;letter-spacing:-.03em;font-weight:650;margin-bottom:4px}.stat span{font-size:.75rem;color:var(--muted)}.score-note{font-size:.75rem;color:var(--muted);line-height:1.5;padding:13px 18px}.last-result{padding:14px 18px;background:#edf5e9;border-bottom:1px solid var(--line);font-size:.8125rem;line-height:1.6}.result-banner{padding:13px 18px;background:#d4e9c6;border:1px solid #9fbc8b;border-radius:8px;margin-bottom:13px;font-size:.875rem;line-height:1.6}.activity{margin-top:17px;border:1px solid var(--line);border-radius:10px;background:#fff}.activity summary{padding:14px 17px;cursor:pointer;font-size:.875rem;font-weight:650}.log{padding:0 17px 12px;max-height:250px;overflow:auto}.log-row{display:grid;grid-template-columns:34px 90px 1fr;gap:8px;font-size:.75rem;padding:9px 0;border-top:1px solid #e8ede9;line-height:1.5}.log-row .num{color:var(--muted)}.log-row strong{font-weight:600}.help{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.help summary{font-size:.875rem;font-weight:600;cursor:pointer}.help-body{font-size:.875rem;line-height:1.65;max-width:1000px;padding-top:14px;color:#38564b}.help-body p{margin-bottom:12px}.help-body ul{padding-left:22px}.help-body li{margin-bottom:8px}.legend{display:flex;gap:15px;font-size:.75rem;color:var(--muted);padding:14px 2px 0;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:7px;height:7px;background:var(--color);border-radius:50%;margin-right:5px}.error{color:#a22335}.turbo-progress{background:#e3eee5;border:1px solid #b6cebb;border-radius:9px;padding:14px 17px;margin-bottom:13px;font-size:.875rem;line-height:1.5}.turbo-progress progress{width:100%;accent-color:var(--green);height:8px;margin-top:9px}.hidden{display:none!important}.footer{margin-top:24px;font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px}.working-dot{display:inline-block;animation:pulse 1.3s infinite}@keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(min-width:1500px){.racks{grid-template-columns:repeat(2,1fr)}.tile{width:32px;height:44px}.board{min-height:345px}.sets{min-height:274px}}@media(max-width:1120px){.app{padding:20px}.layout{grid-template-columns:minmax(0,1fr) 300px}.racks{grid-template-columns:1fr}.speed{margin-left:0}.turbo-box{margin-left:0}.status-detail{max-width:50%}}@media(max-width:800px){.layout{grid-template-columns:1fr}.racks{grid-template-columns:1fr 1fr}.app{padding:16px}.masthead{align-items:flex-start}.masthead>.badge{display:none}.scorecard{margin-top:0}.win-row{margin:16px 18px}.statusline{align-items:flex-start}.speed{flex-wrap:wrap}.divider{display:none}.board-head,.sets{padding-left:16px;padding-right:16px}.footer{flex-direction:column}}@media(max-width:540px){.racks{grid-template-columns:1fr}.controlbar{gap:8px}.controlbar>button{padding:.6rem .75rem}.speed{width:100%;padding:5px 0}.speed input{flex:1}.turbo-box{width:100%}.turbo-box button{flex:1}.statusline{flex-direction:column;gap:6px}.status-detail{max-width:100%;text-align:left}.board-head{align-items:flex-start}.pool-pill{font-size:.75rem}.settings-content{gap:12px}.brand-mark{display:none}.tile{width:29px}.board{min-height:280px}.sets{min-height:210px}.empty-table{min-height:155px}.log-row{grid-template-columns:28px 78px 1fr}}
+.turbo-box{flex-wrap:wrap}.turbo-box label{display:flex;align-items:center;gap:6px}.turbo-box select{width:100px}.turbo-progress progress{display:block}.turbo-progress{font-variant-numeric:tabular-nums}.turbo-progress .small{margin-top:5px;color:#38564b}
+@media(max-width:540px){.turbo-box{display:grid;grid-template-columns:1fr 1fr;gap:8px}.turbo-box label{flex-direction:column;align-items:stretch;gap:4px}.turbo-box input,.turbo-box select{width:100%}.turbo-box button{grid-column:1/-1}.controlbar>button{padding:.58rem .63rem}}
+:root{--ah:#146d91}
+.settings summary{overflow-wrap:anywhere}
+.settings-content{align-items:end}.settings-content [hidden],.seat[hidden]{display:none}
+.lineup{display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.seat{min-width:0;padding:13px 14px;background:white;border:1px solid var(--line);border-radius:9px;border-top:3px solid var(--player)}
+.seat label{display:flex;align-items:center;gap:8px;font-weight:650;font-size:.8125rem}
+.seat label:before{content:"";background:var(--player);border-radius:50%;width:9px;height:9px}
+.seat select{width:100%;margin:9px 0 7px;font-size:.9rem;font-weight:600}
+.seat p{font-size:.8125rem;line-height:1.45;color:#48635b}
+.setup-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.setup-actions .settings-note{margin:0;line-height:1.5;flex:1 1 280px}
+.rack-desc{line-height:1.45;gap:14px}.rack-desc span:last-child,.rack-count,.avatar{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.log-row{grid-template-columns:32px minmax(88px,110px) minmax(0,1fr)}
+.footer,.status-detail{overflow-wrap:anywhere}
+@media(max-width:1200px){.lineup{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}}
+@media(max-width:540px){.lineup{grid-template-columns:1fr}.seat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 16px;padding:10px 12px}.seat select{margin:0}.seat p{grid-column:1/-1}.log-row{grid-template-columns:26px 82px minmax(0,1fr)}.setup-actions button{width:100%}}
+.strategy-scroll{overflow-x:auto;margin:4px 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.strategy-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:945px;table-layout:fixed;font-size:.8125rem;line-height:1.45}
+.strategy-grid th,.strategy-grid td{padding:11px 12px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+.strategy-grid th{font-weight:650;background:#edf4ef;color:var(--ink)}
+.strategy-grid thead th{background:var(--ink);color:white}
+.strategy-grid th:first-child{width:130px;position:sticky;left:0}
+.strategy-grid tbody tr:last-child>*{border-bottom:0}
+.strategy-grid tbody tr:nth-child(even) td{background:#f8faf8}
+@media(max-width:540px){.strategy-grid th:first-child{width:104px}.strategy-grid th,.strategy-grid td{padding:9px}}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:.8125rem}
+.presets>span{color:var(--muted);font-weight:650;margin-right:2px}
+.presets button{padding:.42rem .7rem;font-size:.8125rem;font-weight:600;border-radius:99px}
+.presets button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.win-detail{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.score-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.score-actions button{font-size:.8125rem;padding:.45rem .7rem}
+.footer a{color:inherit}.stopbox{display:flex;align-items:center;gap:7px;font-size:.875rem;white-space:nowrap}.win-detail span{white-space:nowrap}
+@media(max-width:540px){.presets button{flex:1 1 calc(50% - 8px)}.presets>span{width:100%}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="masthead">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><span>7</span><span>8</span></div><div><h1>Rummikub Strategy Lab</h1><p class="subtitle">Compare five strategies with 2–5 players.</p></div></div>
+    <span class="badge">SEEDED · EXACT SEARCH · OFFLINE</span>
+  </header>
+  <section aria-label="Simulation controls">
+    <div class="controlbar">
+      <button id="start" class="primary">Start</button><button id="pause" disabled>Pause</button><button id="step">Step</button><button id="reset">Reset</button>
+      <span class="divider"></span>
+      <label class="speed" for="speed">Speed <input type="range" id="speed" min="0" max="5" value="1"><output id="speed-label" for="speed">2 turns/sec</output></label>
+      <label class="stopbox" for="stop-at-end"><input type="checkbox" id="stop-at-end" checked> Stop at game end</label>
+      <div class="turbo-box">
+        <label class="small">Games<input id="turbo-count" type="number" min="1" max="1000000" step="1" value="1000" aria-label="Additional games to simulate in Turbo"></label>
+        <label class="small">Workers<select id="workers" aria-label="Turbo workers"><option value="0">Auto</option></select></label>
+        <button id="turbo" class="turbo">Turbo</button>
+      </div>
+    </div>
+    <details class="settings" id="settings"><summary id="config-summary">Game setup &amp; strategies</summary>
+      <div class="settings-content">
+        <label class="field">Players<select id="players"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option><option value="5">5 players</option></select></label>
+        <label class="field">Seed<input id="seed" type="text" value="rummikub" maxlength="160" spellcheck="false"></label>
+        <label class="field">First / replay game<input id="game-number" type="number" min="1" max="1000000000" value="1"></label>
+        <label class="field" id="deal-field" hidden>3-player deals<select id="deal-sequence"><option value="A">Standard</option><option value="B">Legacy Hybrid B</option></select></label>
+        <label class="field checkfield"><input type="checkbox" id="jokers" checked> Include jokers</label>
+      </div>
+      <div id="lineup" class="lineup" role="group" aria-label="Player strategies"></div>
+      <div class="setup-actions">
+        <button id="apply" class="primary">Apply &amp; reset</button><button id="copy-link" type="button">Copy link to this setup</button>
+        <p class="settings-note">Players can share a strategy. Each keeps a separate score. Applying changes starts a new session and clears the scoreboard.</p>
+      </div>
+    </details>
+    <div class="presets" id="presets" role="group" aria-label="Lineups from the article"><span>Try a lineup:</span></div>
+  </section>
+  <div class="statusline" id="statusline"><div class="status-main"><span class="status-light"></span><span id="status" role="status" aria-live="polite">Ready to play</span></div><div class="status-detail" id="search-info">Exact search · no time limit</div></div>
+  <div id="turbo-progress" class="turbo-progress hidden"><div id="turbo-text"></div><progress id="progress" aria-label="Turbo games completed" value="0" max="1000"></progress><div id="turbo-note" class="small"></div></div>
+  <div class="layout">
+    <section class="play-space" aria-label="Current game">
+      <div id="result-banner" class="result-banner hidden"></div>
+      <div class="board">
+        <header class="board-head"><div><h2 id="game-heading">Game 1 <span aria-hidden="true">/</span> Turn 1</h2><p class="board-caption" id="table-caption">Hoarder starts · 0 tiles on the table</p></div><div class="pool-pill" id="pool" aria-live="polite">50 in pool</div></header>
+        <div class="sets" id="table" aria-label="Table sets"></div>
+      </div>
+      <div class="legend" aria-label="Tile color legend"><span style="--color:var(--red)">Red</span><span style="--color:var(--blue)">Blue</span><span style="--color:var(--black)">Black</span><span style="--color:var(--orange)">Orange</span><span style="--color:#715aa2">★ Joker</span></div>
+      <div class="racks" id="racks"></div>
+      <details class="activity" open><summary>Turn history</summary><div class="log" id="log"></div></details>
+    </section>
+    <aside class="scorecard" aria-label="Live scoreboard">
+      <div class="panel-head"><h2>Scoreboard</h2><small>Live session</small></div>
+      <div class="metric-main"><div><strong id="games">0</strong> <span>games completed</span></div></div>
+      <div id="win-rows"></div>
+      <div class="stats-grid">
+        <div class="stat"><strong id="out-count">0</strong><span>Ended by going out</span></div><div class="stat"><strong id="stale-count">0</strong><span>Ended in stalemate</span></div>
+        <div class="stat"><strong id="tie-count">0</strong><span>Tied games</span></div><div class="stat"><strong id="avg-turns">—</strong><span>Average game turns</span></div>
+        <div class="stat"><strong id="avg-points">—</strong><span>Average loser rack points</span></div><div class="stat"><strong id="cap-count">0</strong><span>1,000-turn safety stops</span></div>
+      </div>
+      <div id="last-result" class="last-result hidden"></div>
+      <p class="score-note">Win % uses all completed games. A tied game gives no wins. Loser averages exclude winners and tied leaders. The 95% range (Wilson interval) shows how much a win rate could move from deal-to-deal luck alone; it says nothing about rules or strategies the simulator doesn't model. "Rack when losing" averages a seat's leftover points in games it didn't win or tie.</p>
+      <div class="score-actions"><button id="export-json" type="button">Download results (JSON)</button><button id="export-csv" type="button">Download summary (CSV)</button></div>
+    </aside>
+  </div>
+  <details class="help"><summary>Strategies, rules & how exact search works</summary><div class="help-body">
+    <p><strong>Game setup</strong> lets you assign any strategy to each of 2–5 players. All players start with 14 tiles. The starting seat rotates each game. Keep the seed, game number, player count, joker setting and deal sequence the same to compare strategies on identical deals. Choose Legacy Hybrid B to reproduce deals from the old three-player Hybrid B setup.</p>
+    <p><strong>Every player takes a legal win immediately.</strong> Otherwise, all five strategies open as soon as they can reach 30 points under their joker rule. A player with no acceptable move draws one tile or passes if the pool is empty.</p>
+    <div class="strategy-scroll" tabindex="0" role="region" aria-label="Strategy comparison">
+      <table class="strategy-grid" aria-label="How the five strategies choose moves">
+        <thead><tr><th scope="col">Decision</th><th scope="col">Hoarder</th><th scope="col">Dumper</th><th scope="col">Hybrid A</th><th scope="col">Hybrid B</th><th scope="col">Adaptive Hoarder</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Opening</th><td>Fewest tiles for 30+, then lowest total</td><td>Most tiles for 30+</td><td>Fewest tiles for 30+, then lowest total</td><td>Fewest tiles for 30+, then lowest total</td><td>Fewest tiles for 30+, then lowest total</td></tr>
+          <tr><th scope="row">After opening</th><td>Hold until a win</td><td>Play as many tiles as possible</td><td>Play the fewest loose tiles possible</td><td>Play as many tiles as possible, even just one</td><td>Hold until a win or an empty pool</td></tr>
+          <tr><th scope="row">Protect sets</th><td>Yes</td><td>No</td><td>Yes, when possible</td><td>No</td><td>Until the pool empties</td></tr>
+          <tr><th scope="row">Only sets playable</th><td>Draw or pass</td><td>Play all that fit</td><td>Play one set</td><td>Play all that fit without rack jokers</td><td>In the endgame, play one if at or above average</td></tr>
+          <tr><th scope="row">Rearrange table</th><td>Only to win</td><td>Any turn after opening</td><td>Any turn after opening</td><td>Any turn after opening</td><td>To win or when the pool is empty</td></tr>
+          <tr><th scope="row">Endgame trigger</th><td>None</td><td>None</td><td>Pool below 20 or any opponent at 5 tiles or fewer</td><td>Same as Hybrid A, no change in play</td><td>Empty pool</td></tr>
+          <tr><th scope="row">Endgame play</th><td>Keep holding</td><td>Keep maximizing</td><td>Play the most loose tiles possible</td><td>Keep maximizing while saving rack jokers for a win</td><td>Pass below average. Otherwise play the fewest tiles, then the most points.</td></tr>
+          <tr><th scope="row">Rack jokers</th><td>Only to win</td><td>Any legal move</td><td>Only to win</td><td>Only to win</td><td>Only to win</td></tr>
+          <tr><th scope="row">Available win</th><td>Take it</td><td>Take it</td><td>Take it</td><td>Take it</td><td>Take it</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Hybrid A</strong> protects complete natural runs and groups on its rack. Spare copies count as loose tiles. A loose play can use several tiles together if a table rearrangement requires them. If no loose play works, Hybrid A plays one three-tile set to avoid drawing, even in the endgame.</p>
+    <p><strong>Both hoarders and both hybrids</strong> prefer a three-tile opening worth 36 points over a six-tile opening worth 30. If both openings use three tiles, they choose 30 over 36. They save rack jokers for a win throughout the game.</p>
+    <p><strong>Adaptive Hoarder</strong> plays like Hoarder until the pool empties. After opening, it estimates its chances in a stalemate by subtracting the table’s points from the deck total and dividing by the player count. Each joker counts as 30. A below-average rack can still lose, but the player will risk a pass even if it ends the game. At or above average, it would play a single 12 ahead of a single 8 or three 13s. Turn history shows its points and the average before the decision.</p>
+    <p>Both hybrids check their endgame conditions every turn. Among equally small plays, Hybrid A prefers fewer points. When maximizing tiles, players prefer more points. Jokers already on the table follow the usual replacement rules.</p>
+    <p><strong>Opening:</strong> at least 30 represented points in new sets made only from the player's rack. The existing table cannot be touched on that turn. Groups use 3–4 distinct colors of the same number; runs use consecutive numbers in one color without wrapping past 13. A turn either plays, draws one tile, or passes when the pool is empty.</p>
+    <p><strong>Jokers:</strong> hover over a table joker to see its assignment. To detach a joker from its old set, an exact replacement must be among the tiles played or already on the table. In a 3-tile group, any missing color can replace it. Replacements for two jokers must be distinct, and the restored group must have distinct colors. A joker can remain in an intact valid portion of its original set when that set is extended or split. Retrieved jokers must appear in a valid final set and never enter a rack.</p>
+    <p><strong>Stalemates</strong> occur when every player passes in a row after the pool empties. Any play resets the pass count. The lowest remaining rack value wins, then the fewest tiles. If still equal, the leaders tie. At 1,000 turns the same scoring applies. A joker left in a rack is worth 30.</p>
+    <p><strong>Quick win check</strong> tests whether every numbered tile can fit into a run or group. Duplicate copies need separate sets. If the check rules out a win, the player still considers any partial plays its strategy allows.</p>
+    <p><strong>Reusing sets</strong> saves work after a draw. When the table stays the same, the solver updates the sets affected by the new tile. It rebuilds the list if a new joker or a change in joker replacements could affect other sets. If the last search found no legal play and the new tile fits nowhere, the player can draw or pass without repeating the search.</p>
+    <p><strong>Independent parts</strong> can be solved separately when no possible run or group connects them. For example, the solver can extend a red run and a blue run independently if no other set needs tiles from both. It keeps opening totals and unresolved joker choices together. The turn display shows the largest number of parts solved separately during the search.</p>
+    <p><strong>Exact solver</strong> builds 65 group patterns and 264 run patterns once. Each turn it matches the available tiles to those patterns, including possible joker placements. It skips joker moves when even the full rack and table cannot supply the required replacements. It checks the actual replacements again for the final play. The solver reuses equivalent positions and skips branches that cannot improve the result. It can split long runs into shorter runs unless that would detach a joker. A legal move that clears the rack ends the search immediately. Each play is validated again before it reaches the board.</p>
+    <p><strong>Turbo</strong> runs games in parallel on this device. Enter the number of additional games to finish, including any game in progress. Auto chooses up to four workers. Choose one for a sequential run. The progress bar counts finished games, and the scoreboard adds them in game-number order. Worker count has no effect on deals, strategies or scoring.</p>
+    <p><strong>Large joker searches</strong> can try many table layouts before reaching a hard-to-play rack tile. The solver can switch to checking how few tiles and points must stay on the rack. It then finds the first matching move in the original order.</p>
+    <p><strong>Pause and resume</strong> stops computation. Resume Turbo keeps finished games and restarts unfinished games from their latest checkpoints. Switching to live play or changing the game count keeps the scored games and releases any later results waiting in line. Reset clears the session. The speed slider controls live play only. This file runs offline.</p>
+  </div></details>
+  <footer class="footer"><span id="rules-footer">106 tiles · 5 strategies · bots see only their rack and the table</span><span id="seed-footer">Reproducible by seed + game number</span></footer>
+  <p class="footer" style="margin-top:8px"><span>Unofficial fan project, not affiliated with or endorsed by the makers of Rummikub. Rummikub is a registered trademark of its owner.</span><span><a id="source-link" href="#" hidden>Source code</a></span></p>
+</main>
+<script id="engine-source">
+/* Self-contained engine. This function is embedded verbatim in the HTML worker. */
+function createRummikubEngine(report = () => {}) {
+  const NAMES = { H: 'Hoarder', D: 'Dumper', A: 'Hybrid A', B: 'Hybrid B', AH: 'Adaptive Hoarder' };
+  const value = t => t.j ? 30 : t.n;
+  const points = rack => rack.reduce((s, t) => s + value(t), 0);
+  const type = t => t.c * 13 + t.n - 1;
+  const clone = x => JSON.parse(JSON.stringify(x));
+  // One catalog per engine, shared by all players and games. Only represented
+  // faces and point totals are permanent. Physical tiles are bound per solve.
+  function buildCatalog() {
+    const faces = Array.from({ length: 52 }, (_, index) => ({
+      index, n: index % 13 + 1, c: Math.floor(index / 13)
+    }));
+    const all = [];
+    function add(kind, slots) {
+      let meldPoints = 0;
+      for (const face of slots) meldPoints += face.n;
+      all.push({ kind, slots, meldPoints, order: all.length });
+    }
+    // Retain the original group and run order for deterministic tie breaking.
+    for (let n = 1; n <= 13; n++) for (const colors of [7, 11, 13, 14, 15]) {
+      const slots = [];
+      for (let c = 0; c < 4; c++) if (colors & (1 << c)) slots.push(faces[c * 13 + n - 1]);
+      add('group', slots);
+    }
+    for (let c = 0; c < 4; c++) for (let first = 1; first <= 11; first++) {
+      const start = c * 13 + first - 1;
+      for (let length = 3; length <= 14 - first; length++) add('run', faces.slice(start, start + length));
+    }
+    // Every tile in a legal run or group belongs to a three-tile subset of it.
+    // Store the two partners of each face in each such triple for win checks.
+    const pairs = faces.map(() => []);
+    for (const {slots} of all) if (slots.length === 3) {
+      const [a,b,c] = slots.map(s => s.index);
+      pairs[a].push([b,c]); pairs[b].push([a,c]); pairs[c].push([a,b]);
+    }
+    const neighbors = pairs.map(list => [...new Set(list.flat())]);
+    // Every longer run splits into runs of 3–5 unless a table joker must
+    // remain in an intact portion of its original set.
+    const byFace = faces.map(() => []);
+    for (const pattern of all) for (const face of pattern.slots) byFace[face.index].push(pattern);
+    return { all, short: all.filter(pattern => pattern.slots.length <= 5), pairs, neighbors, byFace };
+  }
+  const catalog = buildCatalog();
+
+  // Necessary conditions only. Each natural tile needs two partners. Two
+  // copies of a face cannot share a set, so their partner pairs must use
+  // distinct physical tiles. Different faces may still compete for partners,
+  // which is why passing this check always leads to the exact solver.
+  function hasPartners(face, copies, available) {
+    const pairs = catalog.pairs[face];
+    for (let i = 0; i < pairs.length; i++) {
+      const [a,b] = pairs[i];
+      if (!available[a] || !available[b]) continue;
+      if (copies === 1) return true;
+      for (let j = i; j < pairs.length; j++) {
+        const [c,d] = pairs[j];
+        if (available[c] > (c === a || c === b ? 1 : 0) &&
+            available[d] > (d === a || d === b ? 1 : 0)) return true;
+      }
+    }
+    return false;
+  }
+  function couldGoOut(rack, table, opening) {
+    const copies = new Uint8Array(52);
+    let jokers = 0, maxPoints = 0;
+    for (const t of rack) {
+      if (t.j) jokers++; else copies[type(t)]++;
+      maxPoints += t.j ? 13 : t.n;
+    }
+    if (opening && maxPoints < 30) return false;
+    for (const set of table) for (const t of set.tiles) {
+      if (t.j) jokers++; else copies[type(t)]++;
+    }
+    if (!table.length && rack.length < 3) return false;
+    // Allow even locked table jokers to be wild here. This can only admit
+    // extra possibilities. The full solver still enforces replacement rules.
+    const available = jokers ? copies.slice() : copies;
+    function check(first, left) {
+      for (let f = first; f < copies.length; f++) {
+        if (!copies[f] || hasPartners(f, copies[f], available)) continue;
+        if (!left) return false;
+        // Any way to rescue this face must add at least one of its partners.
+        // Try each such assignment (at most seven per joker). Earlier faces
+        // remain supported because adding a partner never removes one.
+        for (const partner of catalog.neighbors[f]) {
+          available[partner]++;
+          const possible = check(f, left - 1);
+          available[partner]--;
+          if (possible) return true;
+        }
+        return false;
+      }
+      return true;
+    }
+    return check(0, jokers);
+  }
+  function randomFor(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return () => {
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ h >>> 15, 1 | h);
+      t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function lineup(config) {
+    const n = config.players;
+    if (!Number.isInteger(n) || n < 2 || n > 5) throw new RangeError('Choose 2 to 5 players.');
+    const kinds = config.strategies ?? ['H','D',n === 3 && config.hybrid === 'B' ? 'B' : 'A','B','D'].slice(0,n);
+    if (!Array.isArray(kinds) || kinds.length !== n || !kinds.every(k => Object.hasOwn(NAMES,k)))
+      throw new RangeError('Choose one strategy for each player.');
+    return kinds;
+  }
+  function newGame(config, index) {
+    const kinds = lineup(config);
+    const rng = randomFor(JSON.stringify([String(config.seed), index, config.jokers, config.players, config.hybrid]));
+    const deck = [];
+    for (let c = 0; c < 4; c++) for (let n = 1; n <= 13; n++) for (let copy = 0; copy < 2; copy++)
+      deck.push({ id: deck.length, n, c, j: false });
+    if (config.jokers) for (let j = 0; j < 2; j++) deck.push({ id: deck.length, n: 0, c: -1, j: true });
+    const deckPoints = points(deck);
+    for (let i = deck.length - 1; i; i--) {
+      const k = Math.floor(rng() * (i + 1)); [deck[i], deck[k]] = [deck[k], deck[i]];
+    }
+    const players = kinds.map((kind,i) => ({
+      kind, name: kinds.indexOf(kind) === kinds.lastIndexOf(kind) ? NAMES[kind] : `P${i + 1} · ${NAMES[kind]}`,
+      rack: [], opened: false, last: 'Ready', passed: false
+    }));
+    for (let t = 0; t < 14; t++) for (const p of players) p.rack.push(deck.pop());
+    return { index, players, deckPoints, pool: deck, table: [], current: index % players.length, turns: 0,
+      consecutivePasses: 0, ended: false, result: null, log: [], lastPlayed: [], search: null };
+  }
+  function newStats(config) {
+    const kinds = lineup(config);
+    return { games: 0, ties: 0, out: 0, stalemate: 0, capped: 0, turns: 0, loserPoints: 0, loserCount: 0,
+      players: kinds.map(kind => ({ kind, wins: 0, out: 0, stalemate: 0, ties: 0, loserPoints: 0, losses: 0 })) };
+  }
+  function newSession(config, startIndex = 0) {
+    return { config: clone(config), stats: newStats(config), game: newGame(config, startIndex), lastResult: null };
+  }
+  function validSet(set) {
+    if (!set || !Array.isArray(set.tiles) || set.tiles.length < 3) return false;
+    const slots = set.tiles.map(t => t.j ? { n: t.asN, c: t.asC } : t);
+    if (slots.some(t => !Number.isInteger(t.n) || t.n < 1 || t.n > 13 || !Number.isInteger(t.c) || t.c < 0 || t.c > 3)) return false;
+    if (set.kind === 'group') return slots.length <= 4 && slots.every(t => t.n === slots[0].n) && new Set(slots.map(t => t.c)).size === slots.length;
+    if (set.kind !== 'run' || !slots.every(t => t.c === slots[0].c)) return false;
+    const ns = slots.map(t => t.n).sort((a, b) => a - b);
+    return ns.every((n, i) => i === 0 || n === ns[i - 1] + 1);
+  }
+  const slot = t => ({ n: t.j ? t.asN : t.n, c: t.j ? t.asC : t.c });
+  // A joker is not retrieved when it stays in a valid, intact part of its old
+  // meld. This allows extending/splitting joker runs without detaching the joker.
+  function retainsJoker(old, next, jokerId) {
+    if (old.kind !== next.kind) return false;
+    const common = old.tiles.filter(t => {
+      const q = next.tiles.find(x => x.id === t.id);
+      if (!q) return false;
+      const a = slot(t), b = slot(q);
+      return a.n === b.n && (old.kind === 'group' || a.c === b.c);
+    });
+    if (!common.some(t => t.id === jokerId)) return false;
+    if (old.kind === 'group') return common.length >= 3;
+    const target = slot(old.tiles.find(t => t.id === jokerId)).n;
+    const ns = new Set(common.map(t => slot(t).n));
+    for (let a = target - 2; a <= target; a++) if (ns.has(a) && ns.has(a + 1) && ns.has(a + 2)) return true;
+    return false;
+  }
+  function jokerRules(table) {
+    const rules = [];
+    table.forEach((set, si) => set.tiles.filter(t => t.j).forEach(t => {
+      const s = slot(t);
+      const colors = set.kind === 'group' && set.tiles.length === 3
+        ? [0, 1, 2, 3].filter(c => !set.tiles.some(x => !x.j && x.c === c)) : [s.c];
+      rules.push({ id: t.id, old: set, si, types: colors.map(c => c * 13 + s.n - 1) });
+    }));
+    return rules;
+  }
+  function canReplace(rules, mask, counts) {
+    const active = rules.filter((r, i) => mask & (1 << i));
+    if (!active.length) return true;
+    if (active.length === 1) return active[0].types.some(t => counts[t] > 0);
+    for (const a of active[0].types) for (const b of active[1].types) {
+      if (active[0].si === active[1].si && active[0].old.kind === 'group' && a === b) continue;
+      if (counts[a] > 0 && counts[b] > (a === b ? 1 : 0)) return true;
+    }
+    return false;
+  }
+  function validMove(game, playerIndex, move) {
+    if (!move || !move.played.length || move.table.some(s => !validSet(s))) return false;
+    const p = game.players[playerIndex];
+    const old = game.table.flatMap(s => s.tiles), fresh = move.table.flatMap(s => s.tiles);
+    const available = new Map([...old, ...p.rack].map(t => [t.id, t]));
+    const ids = fresh.map(t => t.id), used = new Set(ids), played = new Set(move.played);
+    if (ids.length !== used.size || played.size !== move.played.length) return false;
+    if (fresh.some(t => { const a = available.get(t.id); return !a || a.j !== t.j || (!t.j && (a.n !== t.n || a.c !== t.c)); })) return false;
+    if (old.some(t => !used.has(t.id))) return false;
+    const expected = p.rack.filter(t => used.has(t.id));
+    if (expected.length !== played.size || expected.some(t => !played.has(t.id))) return false;
+    if (!p.opened) {
+      // Existing sets are identical, in the same order; only rack-only new sets follow.
+      if (move.table.length < game.table.length) return false;
+      for (let i = 0; i < game.table.length; i++) if (JSON.stringify(game.table[i]) !== JSON.stringify(move.table[i])) return false;
+      const own = move.table.slice(game.table.length).flatMap(s => s.tiles);
+      return own.every(t => played.has(t.id)) && own.reduce((s, t) => s + slot(t).n, 0) >= 30;
+    }
+    const rules = jokerRules(game.table), counts = Array(52).fill(0);
+    for (const t of fresh) if (!t.j) counts[type(t)]++;
+    let retrieved = 0;
+    rules.forEach((r, i) => {
+      const next = move.table.find(s => s.tiles.some(t => t.id === r.id));
+      if (!next || !retainsJoker(r.old, next, r.id)) retrieved |= 1 << i;
+    });
+    return canReplace(rules, retrieved, counts);
+  }
+
+  // These caches live only in this engine. They never travel with a game
+  // snapshot. Check physical IDs, order, faces and joker assignments, even
+  // for callers that edit a fixture in place instead of replacing the array.
+  const boardCache = new WeakMap(), rackCache = new WeakMap(), tableCache = new WeakMap();
+  const emptyTable = [];
+  function tileKey(tiles) {
+    let key = '';
+    for (const t of tiles) key += String.fromCharCode(t.id, t.j ? 52 : type(t));
+    return key;
+  }
+  function prepareBoard(table) {
+    let key = '';
+    for (const set of table) {
+      key += String.fromCharCode(set.kind === 'run' ? 1 : 2, set.tiles.length);
+      for (const t of set.tiles) key += String.fromCharCode(t.id, t.j ? 52 + type(slot(t)) : type(t));
+    }
+    const saved = boardCache.get(table);
+    if (saved && saved.key === key) return saved;
+    const tiles = table.flatMap(s => s.tiles), counts = Array(52).fill(0);
+    for (const t of tiles) if (!t.j) counts[type(t)]++;
+    // When the board supplies every replacement, equivalent copies may merge.
+    const original = jokerRules(table);
+    const rules = canReplace(original, (1 << original.length) - 1, counts) ? [] : original;
+    const important = new Set(rules.flatMap(r => r.old.tiles.map(t => t.id)));
+    const buckets = [], index = Array(52).fill(-1);
+    for (const t of tiles) {
+      const separate = t.j || important.has(t.id);
+      let b = separate ? -1 : index[type(t)];
+      if (b < 0) {
+        b = buckets.length;
+        if (!separate) index[type(t)] = b;
+        buckets.push({ ts: [], rs: [], n: t.n, c: t.c, j: t.j, id: t.id });
+      }
+      buckets[b].ts.push(t);
+    }
+    const board = { key, counts, rules, buckets, index };
+    boardCache.set(table, board);
+    return board;
+  }
+
+  /* Exact multiset cover with optional rack tiles.
+   * Every required table tile must be covered, and each rack tile is covered or
+   * left behind. Equivalent ordinary copies share a bucket; table copies are
+   * consumed first. Tiles in old joker melds keep separate identities so the
+   * retrieval test cannot borrow the same original tile for two retained cores.
+   * Memoization stores a dominating prefix for an identical residual problem.
+   * Branch bounds count only rack tiles that still occur in a feasible meld.
+   * No node/time limit or heuristic fallback is used.
+   */
+  function solve(game, pi, options = {}) {
+    const start = performance.now();
+    const p = game.players[pi], opening = !p.opened;
+    const rackOnly = opening || options.rackOnly;
+    const table = rackOnly ? emptyTable : game.table;
+    const smallOpening = opening && options.smallOpening;
+    const requireAll = options.requireAll || smallOpening;
+    const fewestHigh = !!options.fewestHigh;
+    const minimize = fewestHigh || !!options.fewestLoose;
+    const winRuledOut = !!requireAll && !couldGoOut(p.rack, table, opening);
+    if (winRuledOut && !smallOpening) {
+      return { move: null, diagnostics: { nodes: 0, candidates: 0, reused: 0, fitHits: 0, pruned: 0,
+        memoHits: 0, ms: performance.now() - start, exact: true, winRuledOut } };
+    }
+    // A failed win check never vetoes a partial play. The full player rack
+    // stays intact when Hybrid A searches with just its loose tiles.
+    const rack = options.loose ?? (options.noJokers || winRuledOut ? p.rack.filter(t => !t.j) : p.rack);
+    // A partial search can stop when it has placed every eligible tile.
+    // A win still requires every tile on the original rack.
+    const allTarget = requireAll ? p.rack.length : rack.length;
+    const board = prepareBoard(table), rules = board.rules;
+    const buckets = board.buckets.slice(), index = board.index.slice();
+    for (const t of rack) {
+      let b = t.j ? -1 : index[type(t)];
+      if (b < 0) {
+        b = buckets.length;
+        if (!t.j) index[type(t)] = b;
+        buckets.push({ ts: [], rs: [], n: t.n, c: t.c, j: t.j, id: t.id });
+      } else if (buckets[b] === board.buckets[b]) {
+        // Never write a player's copy into the shared table.
+        buckets[b] = { ...buckets[b], rs: [] };
+      }
+      buckets[b].rs.push(t);
+    }
+    const total = buckets.map(b => b.ts.length + b.rs.length), rem = total.slice();
+    const rc = buckets.map(b => b.rs.length), natural = Array.from({ length: 52 }, () => []), js = [];
+    buckets.forEach((b, i) => b.j ? js.push(i) : natural[b.c * 13 + b.n - 1].push(i));
+    const ruleBits = rules.map(r => 1 << js.findIndex(b => buckets[b].id === r.id));
+    const bits = buckets.map((_, i) => 1n << BigInt(i));
+    const relevant = [...new Set(rules.flatMap(r => r.types))].sort((a, b) => a - b);
+    const witness = board.counts.slice();
+    // An upper bound only. A replacement missing even if we play the entire
+    // rack cannot be supplied by any subset. Check both jokers together too.
+    const possible = witness.slice();
+    for (const t of rack) if (!t.j) possible[type(t)]++;
+    const canRetrieve = Array.from({ length: 1 << rules.length },
+      (_, mask) => !mask || canReplace(rules, mask, possible));
+    const candidates = [], byBucket = buckets.map(() => []);
+    const cache = rackOnly ? rackCache : tableCache;
+    const saved = cache.get(p), key = tileKey(rack);
+    // An appended ordinary tile cannot renumber any previous bucket. It
+    // affects only patterns containing that face, unless it frees a joker.
+    const drawn = saved && key.length === saved.key.length + 2 ? rack[rack.length - 1] : null;
+    const reusable = saved && saved.board === board &&
+      (key === saved.key || (drawn && !drawn.j && key.startsWith(saved.key))) &&
+      canRetrieve.every((allowed, i) => allowed === saved.canRetrieve[i]);
+    const prior = reusable ? saved.candidates : null;
+    let reused = 0;
+    function register(candidate) {
+      const ci = candidates.length;
+      candidates.push(candidate);
+      for (const b of candidate.bs) byBucket[b].push(ci);
+    }
+    let generated = 0, visited = 0, pruned = 0, memoHits = 0, lastReport = start;
+    const progress = (phase, best = 0) => {
+      const now = performance.now();
+      if (now - lastReport > 350) { lastReport = now; report({ phase, nodes: visited, candidates: candidates.length, best, elapsed: now - start }); }
+    };
+    // Each pattern has one canonical slot order. Each binding chooses one
+    // distinct bucket per slot, so no sorting or string deduplication is needed.
+    const chosen = [];
+    const emit = (pattern, usedJ) => {
+      const { kind, slots, meldPoints } = pattern;
+      let retrieval = 0, retainedTableJoker = false;
+      if (usedJ && rules.length) {
+        const pseudo = { kind, tiles: slots.map((face, i) => {
+          const b = buckets[chosen[i]];
+          return b.j ? { id: b.id, j: true, asN: face.n, asC: face.c } : b;
+        }) };
+        for (let i = 0; i < rules.length; i++) if (usedJ & ruleBits[i]) {
+          const r = rules[i];
+          if (retainsJoker(r.old, pseudo, r.id)) retainedTableJoker = true; else retrieval |= 1 << i;
+        }
+      }
+      if (!canRetrieve[retrieval]) return;
+      if (slots.length > 5 && !retainedTableJoker) return;
+      const bs = chosen.slice(0, slots.length);
+      let mask = 0n;
+      for (const b of bs) mask |= bits[b];
+      register({ pattern, bs, mask, retrieval, meldPoints });
+    };
+    const fill = (pattern, at, usedJ) => {
+      if ((++generated & 8191) === 0) progress('Enumerating legal sets');
+      if (at === pattern.slots.length) { emit(pattern, usedJ); return; }
+      for (const b of natural[pattern.slots[at].index]) {
+        chosen[at] = b;
+        fill(pattern, at + 1, usedJ);
+      }
+      // A joker may substitute even when a natural copy exists. The copy
+      // might be essential to another set in the same play.
+      for (let ji = 0; ji < js.length; ji++) if (!(usedJ & (1 << ji))) {
+        chosen[at] = js[ji];
+        fill(pattern, at + 1, usedJ | (1 << ji));
+      }
+    };
+    let patterns = rules.length ? catalog.all : catalog.short;
+    if (prior) patterns = drawn ? catalog.byFace[type(drawn)] : [];
+    // Merge untouched candidates in their original catalog order. Searching
+    // them in a different order could change the winner of a tied decision.
+    let cursor = 0;
+    function reuseBefore(order) {
+      while (cursor < prior.length && prior[cursor].pattern.order < order) {
+        register(prior[cursor++]);
+        reused++;
+      }
+    }
+    patternsLoop: for (const pattern of patterns) {
+      if (prior) {
+        if (!rules.length && pattern.slots.length > 5) continue;
+        reuseBefore(pattern.order);
+        while (cursor < prior.length && prior[cursor].pattern === pattern) cursor++;
+      }
+      let missing = 0;
+      for (let i = 0; i < pattern.slots.length; i++) {
+        const options = natural[pattern.slots[i].index];
+        if (!options.length && ++missing > js.length) continue patternsLoop;
+        chosen[i] = options[0];
+      }
+      // Without jokers every natural face has just one interchangeable bucket.
+      if (!js.length) emit(pattern, 0);
+      else fill(pattern, 0, 0);
+    }
+    if (prior) reuseBefore(Infinity);
+    // A previous exhaustive "no play" is still conclusive if the only new
+    // tile has no candidate. A failed win-only query or a strategic decision
+    // to pass is never proof that partial plays are impossible.
+    const entry = { board, key, canRetrieve, candidates, opening, noPlay: false };
+    cache.set(p, entry);
+    if (prior && saved.noPlay && !requireAll && saved.opening === opening &&
+        (!drawn || !byBucket[index[type(drawn)]].length)) {
+      entry.noPlay = true;
+      return { move: null, diagnostics: { nodes: 0, candidates: candidates.length, reused,
+        reusedPass: true, fitHits: 0, pruned: 0, memoHits: 0, winRuledOut,
+        ms: performance.now() - start, exact: true } };
+    }
+    // Fitting sets for a bucket depend only on which tiles in its own sets
+    // are exhausted. Reuse that list across branches with the same local
+    // availability, even when unrelated tiles elsewhere have changed.
+    const dependencies = byBucket.map(list => {
+      let mask = 0n;
+      for (const i of list) mask |= candidates[i].mask;
+      return mask;
+    });
+    const lastMissing = buckets.map(() => 0n), lastFits = byBucket.slice();
+    let fitHits = 0;
+    function fittingSets(b, zeros) {
+      const missing = zeros & dependencies[b];
+      if (lastMissing[b] === missing) { fitHits++; return lastFits[b]; }
+      lastMissing[b] = missing;
+      lastFits[b] = missing ? byBucket[b].filter(i => !(candidates[i].mask & missing)) : byBucket[b];
+      return lastFits[b];
+    }
+    // Leaving the valid table unchanged is the zero-tile baseline. A go-out
+    // query needs all rack tiles, so smaller upper bounds can be rejected now.
+    let best = null, bestCount = requireAll ? allTarget : 0, bestPoints = requireAll ? -1 : 0, foundAbsolute = false;
+    const picked = [], memo = new Map();
+    // Hybrid A breaks equal-size plays toward low points. The adaptive
+    // hoarder breaks them toward high points once the pool is empty.
+    const tieCost = score => fewestHigh ? -score : score;
+    const bestSingleCost = minimize ? Math.min(...buckets.map((b,i) =>
+      rc[i] && byBucket[i].length ? tieCost(b.n) : Infinity)) : 0;
+    // Independent subproblems have additive objectives. Use the same pivot,
+    // candidate ranking and skip order as the joint search. A plan is a
+    // linked list so that previously solved suffixes can be shared.
+    const emptyPlan = {count:0, score:0, next:null};
+    // Dense natural boards can have thousands of equivalent partitions.
+    // Sweep by number so a completed low run never needs to be revisited.
+    // A wildcard changes the dependencies, so use the general search for it.
+    function naturalCover() {
+      const order = Array.from(rem.keys()).sort((a,b) =>
+        buckets[a].n - buckets[b].n || buckets[a].c - buckets[b].c);
+      const starts = buckets.map(() => []);
+      // Natural groups are in color order and runs in ascending order.
+      candidates.forEach((c,ci) => starts[c.bs[0]].push(ci));
+      function cover(at, needPlay) {
+        while (at < order.length && !rem[order[at]]) at++;
+        if (at === order.length) return needPlay ? null : emptyPlan;
+        // No natural run spans more than five ranks after splitting. A
+        // preceding pivot can affect at most the next 16 faces (4 x 4).
+        // Later counts are untouched. Each face has 0, 1 or 2 copies.
+        let key = 2 * at + Number(needPlay);
+        for (let i = at; i < at + 16; i++) key = key * 3 + (i < order.length ? rem[order[i]] : 0);
+        const prior = memo.get(key);
+        if (prior !== undefined) { memoHits++; return prior; }
+        if ((++visited & 2047) === 0) progress('Checking plays by number');
+        const b = order[at];
+        let plan = null;
+        if (!requireAll && rem[b] <= rc[b]) {
+          rem[b]--;
+          plan = cover(at, needPlay);
+          rem[b]++;
+        }
+        for (const ci of starts[b]) {
+          if (plan && (requireAll || !plan.count ||
+              (needPlay && plan.count === 1 && tieCost(plan.score) === bestSingleCost))) break;
+          const bs = candidates[ci].bs;
+          let count = 0, score = 0, fits = true;
+          for (const i of bs) {
+            if (!rem[i]) { fits = false; break; }
+            if (rem[i] <= rc[i]) { count++; score += buckets[i].n; }
+          }
+          if (!fits || (plan && count > plan.count)) continue;
+          for (const i of bs) rem[i]--;
+          const rest = cover(at, needPlay && !count);
+          for (const i of bs) rem[i]++;
+          if (!rest) continue;
+          count += rest.count;
+          score += rest.score;
+          if (!plan || count < plan.count || (count === plan.count && score > plan.score))
+            plan = { count, score, ci, next:rest };
+        }
+        memo.set(key, plan);
+        return plan;
+      }
+      const plan = cover(0, true);
+      if (!plan) return null;
+      const picked = [];
+      for (let part = plan; part.next; part = part.next) picked.push(part.ci);
+      return { count:plan.count, score:plan.score, picked };
+    }
+    const width = BigInt(buckets.length);
+    let partMemo;
+    let splits = 0, maxParts = 1, partHits = 0;
+    const jokerMask = js.reduce((m,b) => m | bits[b],0n);
+    let splitCandidates;
+    function solvePart(active, twice, members, zeros) {
+      if (!active) return emptyPlan;
+      // Each bucket contains one or two copies. Other components cannot
+      // enable a candidate in this one, so their counts need not be keyed.
+      const key = active | (twice << width);
+      const cached = partMemo.get(key);
+      if (cached !== undefined) { partHits++; return cached; }
+      // Bound cached plans, never the search itself.
+      if (partMemo.size >= 100000) partMemo.clear();
+      visited++;
+      if ((visited & 2047) === 0) progress('Solving independent sets');
+      let mandatory = false, pivot = -1, choices = null, target = 0;
+      for (const b of members) if (rem[b]) {
+        const required = requireAll || rem[b] > rc[b];
+        const fits = fittingSets(b, zeros);
+        if (!fits.length) {
+          if (required) { partMemo.set(key,null); return null; }
+          continue; // An unplayable optional tile stays on the rack.
+        }
+        target += Math.min(rem[b], rc[b]);
+        if (mandatory && !required) continue;
+        if ((!mandatory && required) || !choices || fits.length < choices.length) {
+          mandatory = required; pivot = b; choices = fits;
+        }
+      }
+      if (pivot < 0) return emptyPlan;
+      const priority = ((mandatory ? 0 : candidates.length + 1) + choices.length) * total.length + pivot;
+      let plan = mandatory ? null : emptyPlan;
+      function consider(ci, count, score, rest) {
+        if (!rest) return;
+        count += rest.count;
+        score += rest.score;
+        if (!plan || count > plan.count || (count === plan.count && score > plan.score))
+          plan = {count, score, priority, ci, next:rest};
+      }
+      for (const ci of ranked(choices)) {
+        const c = candidates[ci], depleted = c.mask & ~twice;
+        let count = 0, score = 0;
+        for (const b of c.bs) {
+          if (rem[b] <= rc[b]) { count++; score += buckets[b].j ? 30 : buckets[b].n; }
+          rem[b]--;
+        }
+        consider(ci, count, score, solvePart(active ^ depleted, twice & ~c.mask, members, zeros | depleted));
+        for (const b of c.bs) rem[b]++;
+        if (plan && plan.count === target) break;
+      }
+      if (!mandatory && plan.count < target) {
+        const depleted = --rem[pivot] ? 0n : bits[pivot];
+        consider(-1, 0, 0, solvePart(active ^ depleted, twice & ~bits[pivot], members, zeros | depleted));
+        rem[pivot]++;
+      }
+      partMemo.set(key, plan);
+      return plan;
+    }
+
+    // A split is safe only if no feasible candidate spans two components.
+    // Depleted tiles can disconnect sets that were linked at the start.
+    function partition(zeros) {
+      const groups = [];
+      if (!splitCandidates) splitCandidates = !jokerMask ? candidates : candidates.filter(c => !(c.mask & jokerMask));
+      for (const candidate of splitCandidates) {
+        let mask = candidate.mask;
+        if (mask & zeros) continue;
+        let i = 0;
+        while (i < groups.length && !(groups[i] & mask)) i++;
+        if (i < groups.length) {
+          mask |= groups[i];
+          for (let j = groups.length-1; j > i; j--) if (mask & groups[j]) {
+            mask |= groups[j];
+            groups[j] = groups[groups.length-1];
+            groups.pop();
+          }
+        }
+        groups[i] = mask;
+      }
+      return groups;
+    }
+    function combine(groups, zeros, count, score) {
+      splits++; maxParts = Math.max(maxParts,groups.length);
+      if (!partMemo) partMemo = new Map();
+      const plans = [];
+      for (const group of groups) {
+        let twice = 0n;
+        const members = [];
+        for (let b = 0; b < rem.length; b++) if (bits[b] & group) {
+          members.push(b);
+          if (rem[b] === 2) twice |= bits[b];
+        }
+        const plan = solvePart(group, twice, members, zeros);
+        if (!plan) return;
+        count += plan.count; score += plan.score;
+        if (plan.next) plans.push(plan);
+      }
+      if (count < bestCount || (count === bestCount && score <= bestPoints) || !count) return;
+      // Replay the joint search's pivot priorities. This preserves table
+      // order (and hence future seeded decisions), including optional skips.
+      const result = picked.slice();
+      while (plans.length) {
+        let i = 0;
+        for (let j = 1; j < plans.length; j++) if (plans[j].priority < plans[i].priority) i = j;
+        if (plans[i].ci >= 0) result.push(plans[i].ci);
+        plans[i] = plans[i].next;
+        if (!plans[i].next) plans.splice(i,1);
+      }
+      bestCount = count; bestPoints = score;
+      best = {count, score, picked:result};
+      foundAbsolute = count === allTarget;
+    }
+    function ranked(choices) {
+      if (choices.length < 2) return choices;
+      return choices.slice().sort((ai, bi) => {
+        const rank = ci => candidates[ci].bs.reduce((s, b) => s + (rem[b] <= rc[b] ? 100 + (buckets[b].j ? 30 : buckets[b].n) : 1), 0);
+        return rank(bi) - rank(ai) || ai - bi;
+      });
+    }
+    // Many joker bindings can make a table-first search try millions of
+    // rearrangements before it reaches a stranded tile on the rack. Prove
+    // the optimal rack loss in number order first, then use that proof to
+    // guide the original search so equal moves keep their exact table order.
+    let proofNodes = 0;
+    function proveByNumber() {
+      // One unplayed tile costs more than every point on this rack combined.
+      const rackPoints = points(rack), unit = rackPoints + 1, loss = buckets.map(b => unit + value(b));
+      const all = (1n << width) - 1n;
+      const doubles = total.reduce((m,n,b) => n === 2 ? m | bits[b] : m, 0n);
+      const order = Array.from(total.keys()).sort((a,b) =>
+        (buckets[a].j ? 14 : buckets[a].n) - (buckets[b].j ? 14 : buckets[b].n));
+      const optional = rc.reduce((m,n,b) => n ? m | bits[b] : m, 0n);
+      const bothOptional = rc.reduce((m,n,b) => n === 2 ? m | bits[b] : m, 0n);
+
+      // A proof needs only the physical buckets and retrieval obligations.
+      // The reconstruction still has every original joker assignment.
+      const sets = buckets.map(() => []), seen = new Set();
+      for (const c of candidates) {
+        const key = (c.mask << 2n) | BigInt(c.retrieval);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        for (const b of c.bs) sets[b].push(c);
+      }
+      for (const list of sets) list.sort((a,b) =>
+        Number(!!(a.mask & jokerMask)) - Number(!!(b.mask & jokerMask)) || b.bs.length - a.bs.length);
+      // Most bindings on a dense board use a joker. Once both are gone
+      // only the much shorter list of natural sets can still fit.
+      const naturals = sets.map(list => list.filter(c => !(c.mask & jokerMask)));
+
+      // A natural replacement is available unless it is left on the rack.
+      // Track 0, 1 or 2 skipped copies of each relevant face in base three.
+      const omit = buckets.map(b => {
+        const i = b.j ? -1 : relevant.indexOf(type(b));
+        return i < 0 ? 0 : 3 ** i;
+      });
+      const allowed = [canRetrieve];
+      function replacements(skipped) {
+        if (!allowed[skipped]) {
+          const counts = possible.slice();
+          relevant.forEach((t,i) => { counts[t] -= Math.floor(skipped / 3 ** i) % 3; });
+          allowed[skipped] = canRetrieve.map((ok,mask) => ok && canReplace(rules,mask,counts));
+        }
+        return allowed[skipped];
+      }
+      const cache = new Map();
+      function cost(zeros, twice, retrieval, skipped, limit) {
+        if (limit < 0 || !replacements(skipped)[retrieval]) return Infinity;
+        if (zeros === all) return 0;
+        proofNodes++;
+        if ((++visited & 2047) === 0) progress('Checking which tiles must stay on the rack', best?.count || 0);
+        const key = (((BigInt(skipped * 4 + retrieval) << width) | twice) << width) | zeros;
+        // Nonnegative entries are exact. A negative entry only rules out
+        // budgets through the one already exhausted, never a larger budget.
+        const prior = cache.get(key);
+        if (prior !== undefined && (prior >= 0 || limit < -prior)) {
+          memoHits++;
+          return prior >= 0 && prior <= limit ? prior : Infinity;
+        }
+        let pivot;
+        for (const b of order) if (!(bits[b] & zeros)) { pivot = b; break; }
+        let min = Infinity;
+        const options = (jokerMask & ~zeros) ? sets[pivot] : naturals[pivot];
+        for (const c of options) {
+          if (c.mask & zeros) continue;
+          const next = cost(zeros | (c.mask & ~twice), twice & ~c.mask,
+            retrieval | c.retrieval, skipped, Math.min(limit, min - 1));
+          if (next < min) min = next;
+          if (!min) break;
+        }
+        const bit = bits[pivot], two = twice & bit, penalty = loss[pivot];
+        if (!requireAll && penalty <= limit && penalty < min && (bit & (two ? bothOptional : optional))) {
+          const next = cost(two ? zeros : zeros | bit, twice & ~bit, retrieval,
+            skipped + omit[pivot], Math.min(limit, min - 1) - penalty);
+          min = Math.min(min, penalty + next);
+        }
+        if (cache.size >= 300000) cache.clear();
+        cache.set(key, min === Infinity ? -limit - 1 : min);
+        return min;
+      }
+      // Try leaving zero tiles, then one, and so on. The first feasible
+      // budget proves the tile maximum and minimizes points left behind.
+      let goal = Infinity;
+      for (let n = 0; n < rack.length; n++) {
+        goal = cost(0n, doubles, 0, 0, (n + 1) * unit - 1);
+        if (goal !== Infinity || requireAll) break;
+      }
+      if (goal === Infinity) return null;
+      return {goal, cost, loss, omit, count:rack.length - Math.floor(goal / unit), score:rackPoints - goal % unit};
+    }
+    // Most turns finish quickly in table order, even on a crowded board.
+    // Switch only after real branching, unwinding to restore every bucket
+    // and witness first. This changes search order, never the allowed moves.
+    let proof = null, switchOrder = false;
+    function search(count, score, meldScore, retrieval, zeros, budget, skipped) {
+      visited++;
+      if ((visited & 2047) === 0) progress('Proving the best move', best ? best.count : 0);
+      if (!minimize && !opening && js.length && !proof && visited >= (js.length === 2 ? 1024 : 4096)) {
+        switchOrder = true; return;
+      }
+      const required = [];
+      let singleCopies = 0n, twice = 0n;
+      let upper = count, upperPoints = score;
+      for (let b = 0; b < rem.length; b++) {
+        // A win requires every copy. Pick the most constrained tile across
+        // both rack and table instead of finishing the table first.
+        if (requireAll ? rem[b] > 0 : rem[b] > rc[b]) required.push(b);
+        if (requireAll && rem[b] === 1) singleCopies |= bits[b];
+        if (proof && rem[b] === 2) twice |= bits[b];
+        upper += Math.min(rem[b], rc[b]);
+        upperPoints += Math.min(rem[b], rc[b]) * (buckets[b].j ? 30 : buckets[b].n);
+      }
+      if (minimize) {
+        // The number and points of played tiles can only increase. The
+        // unchanged table is never a play, even when minimizing.
+        if (best && (count > bestCount || (count === bestCount && tieCost(score) >= tieCost(bestPoints)))) { pruned++; return; }
+      } else if (upper < bestCount || (upper === bestCount && upperPoints <= bestPoints)) { pruned++; return; }
+      if (proof && proof.cost(zeros, twice, retrieval, skipped, budget) === Infinity) { pruned++; return; }
+      if (!required.length && count > 0 && (!opening || meldScore >= 30) && (!requireAll || count === allTarget) && canReplace(rules, retrieval, witness)) {
+        if (minimize || count > bestCount || (count === bestCount && score > bestPoints)) {
+          bestCount = count; bestPoints = score; best = { count, score, meldScore, picked: picked.slice() };
+          if (minimize ? count === 1 && tieCost(score) === bestSingleCost :
+              count === allTarget || (proof && count === proof.count && score === proof.score)) {
+            foundAbsolute = true; return;
+          }
+        }
+      }
+      // Further sets would be rack-only. Hybrid A reserved all triples.
+      // Adaptive Hoarder compares the best standalone triple separately.
+      if (minimize && !required.length) return;
+      const key = String.fromCharCode(...rem.map(n => 48 + n)) + '|' + (opening ? Math.min(meldScore, 30) : 30) + '|' + retrieval + '|' + relevant.map(t => Math.min(2, witness[t])).join('');
+      const old = memo.get(key);
+      if (old && (old[0] > count || (old[0] === count && old[1] >= score))) { memoHits++; return; }
+      // Dropping a cache entry never drops a search branch; cap only cache memory.
+      if (memo.size >= 300000) memo.clear();
+      memo.set(key, [count, score]);
+      let pivot = -1, choices = null, reachable = 0n;
+      const pool = required.length ? required : rem.map((n, i) => n ? i : -1).filter(i => i >= 0);
+      for (const b of pool) {
+        const fitting = fittingSets(b, zeros);
+        if (required.length && !fitting.length) return;
+        // Recheck duplicate support after each choice. If every pair of sets
+        // for these two copies shares a last remaining tile, this branch can
+        // never win. Leave the candidate order intact for tied winning plays.
+        if (requireAll && rem[b] === 2) {
+          let compatible = false;
+          for (const i of fitting) {
+            const used = candidates[i].mask & singleCopies;
+            if (!used || fitting.some(j => !(used & candidates[j].mask))) {
+              compatible = true;
+              break;
+            }
+          }
+          if (!compatible) { pruned++; return; }
+        }
+        if (!choices || fitting.length < choices.length) { pivot = b; choices = fitting; if (!fitting.length) break; }
+      }
+      if (pivot < 0) return;
+      // A second admissible upper bound excludes tiles with no feasible set.
+      // Check optional tiles too, even while satisfying mandatory table tiles.
+      if (!requireAll && !minimize) {
+        for (let b = 0; b < rem.length; b++) if (rem[b] && rc[b]) {
+          if (byBucket[b].some(ci => !(candidates[ci].mask & zeros))) reachable |= bits[b];
+        }
+        upper = count; upperPoints = score;
+        for (let b = 0; b < rem.length; b++) if (reachable & bits[b]) {
+          upper += Math.min(rem[b], rc[b]); upperPoints += Math.min(rem[b], rc[b]) * (buckets[b].j ? 30 : buckets[b].n);
+        }
+        if (upper < bestCount || (upper === bestCount && upperPoints <= bestPoints)) { pruned++; return; }
+      }
+      // Look for splits at the root and every fourth meld in a maximizing
+      // search. Other nodes still use the full search. Avoid partitioning
+      // forced moves, shared opening totals, or unresolved joker constraints.
+      if (!minimize && !proof && !opening && choices.length > 1 && (!picked.length || (!requireAll && picked.length % 4 === 0)) &&
+          !(jokerMask & ~zeros) && (!retrieval || canReplace(rules, retrieval, witness))) {
+        const groups = partition(zeros);
+        if (groups.length > 1) { combine(groups, zeros, count, score); return; }
+      }
+      choices = minimize ? ranked(choices).slice().reverse() : ranked(choices);
+      for (const ci of choices) {
+        const cand = candidates[ci];
+        if (!canRetrieve[retrieval | cand.retrieval]) continue;
+        let nc = count, ns = score, nz = zeros;
+        const addedWitness = [];
+        for (const b of cand.bs) {
+          if (rem[b] <= rc[b]) {
+            nc++; ns += buckets[b].j ? 30 : buckets[b].n;
+            if (!buckets[b].j) { const t = buckets[b].c * 13 + buckets[b].n - 1; witness[t]++; addedWitness.push(t); }
+          }
+          if (--rem[b] === 0) nz |= bits[b];
+        }
+        picked.push(ci); search(nc, ns, meldScore + cand.meldPoints, retrieval | cand.retrieval, nz, budget, skipped); picked.pop();
+        for (const b of cand.bs) rem[b]++;
+        for (const t of addedWitness) witness[t]--;
+        if (foundAbsolute || switchOrder) return;
+      }
+      if (!requireAll && rem[pivot] <= rc[pivot]) {
+        // Leave one interchangeable optional copy behind. Keeping the other
+        // copy available is essential when a type appears in two different sets.
+        rem[pivot]--;
+        search(count, score, meldScore, retrieval, zeros | (rem[pivot] ? 0n : bits[pivot]),
+          proof ? budget - proof.loss[pivot] : 0, proof ? skipped + proof.omit[pivot] : 0);
+        rem[pivot]++;
+      }
+    }
+    if (!winRuledOut && bestSingleCost !== Infinity) {
+      if (!js.length && (fewestHigh || (requireAll && !opening && p.kind === 'AH'))) best = naturalCover();
+      else search(0, 0, 0, 0, 0n, 0, 0);
+    }
+    if (switchOrder) {
+      switchOrder = false;
+      memo.clear();
+      proof = proveByNumber();
+      if (proof && !(best && best.count === proof.count && best.score === proof.score))
+        search(0, 0, 0, 0, 0n, proof.goal, 0);
+    }
+    // Both hoarders and hybrids first try to empty the entire rack. A partial
+    // opening uses only natural tiles, minimizing tile count and then points.
+    if (smallOpening && !best) {
+      const naturalIds = [];
+      candidates.forEach((cand, i) => {
+        if (cand.bs.every(b => !buckets[b].j)) naturalIds.push(i);
+      });
+      function findOpening(first, meldScore, count) {
+        visited++;
+        if ((visited & 2047) === 0) progress('Finding the smallest opening');
+        if (meldScore >= 30) {
+          if (!best || count < best.count || (count === best.count && meldScore < best.meldScore)) {
+            best = { meldScore, count, score: meldScore, picked: picked.slice() };
+          }
+          return; // Every further meld adds points.
+        }
+        for (let i = first; i < naturalIds.length; i++) {
+          const ci = naturalIds[i], cand = candidates[ci], next = meldScore + cand.meldPoints;
+          if (best && count + cand.bs.length > best.count) continue;
+          if (cand.bs.some(b => !rem[b])) continue;
+          for (const b of cand.bs) rem[b]--;
+          // Nondecreasing indices avoid permuting sets. Reuse is legal
+          // when a second physical copy of every tile is still available.
+          picked.push(ci);
+          findOpening(i, next, count + cand.bs.length);
+          picked.pop();
+          for (const b of cand.bs) rem[b]++;
+          if (best && best.meldScore === 30 && best.count === 3) return;
+        }
+      }
+      findOpening(0, 0, 0);
+    }
+    const diagnostics = { nodes: visited, proofNodes, candidates: candidates.length, reused, fitHits, splits, maxParts, partHits, pruned, memoHits, ms: performance.now() - start, exact: true, winRuledOut };
+    // Any play adding a rack-only meld contains a playable triple. It can
+    // never beat that triple alone on tile count, even with rearrangements.
+    if (fewestHigh && js.length && (!best || best.count >= 3)) {
+      const triple = oneRackSet(table, rack, true);
+      if (triple && (!best || best.count > 3 || triple.score >= best.score)) return { move: triple, diagnostics };
+    }
+    if (!best) {
+      entry.noPlay = !requireAll;
+      return { move: null, diagnostics };
+    }
+    const queues = buckets.map(b => [...b.ts, ...b.rs]), usedRack = new Set(rack.map(t => t.id)), played = [];
+    const sets = best.picked.map(ci => {
+      const cand = candidates[ci];
+      const tiles = cand.bs.map((b, i) => {
+        const t = queues[b].shift(), e = cand.pattern.slots[i];
+        if (usedRack.has(t.id)) played.push(t.id);
+        return t.j ? { id: t.id, n: 0, c: -1, j: true, asN: e.n, asC: e.c } : { ...t };
+      });
+      return { kind: cand.pattern.kind, tiles };
+    });
+    const move = { table: rackOnly ? [...clone(game.table), ...sets] : sets, played, count: played.length, score: best.score };
+    if (opening) move.openingPoints = best.meldScore;
+    return { move, diagnostics };
+  }
+  // Every member of a natural group or run belongs to a valid triple.
+  // Reserve both copies only when two disjoint triples could use them.
+  // This also protects overlapping groups and runs, without committing to
+  // an arbitrary way of partitioning the rack before we inspect the table.
+  function looseTiles(rack) {
+    const counts = new Uint8Array(52), reserved = new Uint8Array(52);
+    for (const t of rack) if (!t.j) counts[type(t)]++;
+    for (let f = 0; f < counts.length; f++) {
+      if (!counts[f] || !hasPartners(f, 1, counts)) continue;
+      reserved[f] = counts[f] === 2 && hasPartners(f, 2, counts) ? 2 : 1;
+    }
+    return rack.filter(t => {
+      if (t.j) return false;
+      const f = type(t);
+      if (!reserved[f]) return true;
+      reserved[f]--;
+      return false;
+    });
+  }
+  // A single three-tile set is always the smallest rack-only fallback.
+  // Leave the existing board untouched and use the strategy's point tie-break.
+  function oneRackSet(table, rack, high = false) {
+    const faces = [];
+    for (const t of rack) if (!t.j) faces[type(t)] ??= t;
+    let choice;
+    for (const pattern of catalog.short) {
+      if (pattern.slots.length !== 3) continue;
+      if (choice && (high ? pattern.meldPoints <= choice.meldPoints : pattern.meldPoints >= choice.meldPoints)) continue;
+      if (pattern.slots.every(s => faces[s.index])) choice = pattern;
+    }
+    if (!choice) return null;
+    const tiles = choice.slots.map(s => ({...faces[s.index]}));
+    return {table:[...clone(table), {kind:choice.kind, tiles}], played:tiles.map(t=>t.id),
+      count:3, score:choice.meldPoints};
+  }
+  function includeWinCheck(answer, out) {
+    const d = answer.diagnostics, w = out.diagnostics;
+    for (const key of ['nodes','ms','reused','fitHits','candidates','proofNodes','splits','partHits','pruned','memoHits'])
+      d[key] = (d[key] || 0) + (w[key] || 0);
+    d.maxParts = Math.max(d.maxParts || 1, w.maxParts || 1);
+    d.winRuledOut = w.winRuledOut;
+  }
+  function chooseMove(game, pi) {
+    const p = game.players[pi];
+    if (p.kind === 'D') {
+      return { ...solve(game, pi), mode: p.opened ? 'Maximum tiles' : 'Initial meld' };
+    }
+    if (!p.opened) {
+      const answer = solve(game, pi, { smallOpening: true });
+      return { ...answer, mode: answer.move?.count === p.rack.length ? 'Going out' : 'Smallest 30+ opening' };
+    }
+    if (p.kind === 'H' || p.kind === 'AH') {
+      const answer = solve(game, pi, { requireAll: true });
+      if (answer.move) return { ...answer, mode: 'Going out' };
+      if (p.kind === 'H' || game.pool.length) return { ...answer, mode: 'Holding for a win' };
+      // With no pool, the deck minus the table accounts for every rack.
+      // Count each table joker at its original 30, regardless of assignment.
+      const remaining = game.deckPoints - game.table.reduce((sum, set) => sum + points(set.tiles), 0);
+      const own = points(p.rack), average = remaining / game.players.length;
+      const comparison = `${own} points · average ${average.toFixed(1)}`;
+      if (own < average) return { ...answer, mode: 'Below average · ' + comparison };
+      const partial = solve(game, pi, { noJokers: true, fewestHigh: true });
+      includeWinCheck(partial, answer);
+      const reason = partial.move ? 'Fewest tiles, highest points' : 'No play without a rack joker';
+      return { ...partial, mode: reason + ' · ' + comparison };
+    }
+    const urgent = game.pool.length < 20 || game.players.some((q,i) => i !== pi && q.rack.length <= 5);
+    // Win before applying any restrictions. If every tile is eligible and
+    // the strategy is maximizing, that search already covers all wins.
+    const saveJokers = p.rack.some(t => t.j);
+    const loose = p.kind === 'A' ? looseTiles(p.rack) : null;
+    const restricted = saveJokers || (loose && (!urgent || loose.length !== p.rack.length));
+    const out = restricted ? solve(game, pi, { requireAll: true }) : null;
+    if (out?.move) return { ...out, mode: 'Going out' };
+    // Search for the best permitted alternative, even when the unconstrained
+    // best partial play would have spent a joker. Existing table tiles remain.
+    const answer = loose ? solve(game, pi, {loose, fewestLoose:!urgent}) : solve(game, pi, {noJokers:saveJokers});
+    if (out) includeWinCheck(answer, out);
+    if (answer.move?.count === p.rack.length) return { ...answer, mode: 'Going out' };
+    if (p.kind === 'A') {
+      if (answer.move) return {...answer, mode:urgent ? 'Endgame · most loose tiles' : 'Fewest loose tiles'};
+      const move = oneRackSet(game.table, p.rack);
+      return {...answer, move, mode:move ? 'One set to avoid drawing' : 'No loose play or natural set'};
+    }
+    // Hybrid B keeps maximizing throughout the game, including single-tile
+    // extensions and all playable rack sets. Only a win can spend a joker.
+    return { ...answer, mode: urgent ? 'Endgame · maximum tiles' : 'Maximum tiles' };
+  }
+  function finish(session, cause, capped = false) {
+    const g = session.game, s = session.stats;
+    let winners;
+    if (cause === 'out') winners = [g.players.findIndex(p => p.rack.length === 0)];
+    else {
+      const min = Math.min(...g.players.map(p => points(p.rack)));
+      const possible = g.players.map((p, i) => ({ i, p })).filter(x => points(x.p.rack) === min);
+      const count = Math.min(...possible.map(x => x.p.rack.length));
+      winners = possible.filter(x => x.p.rack.length === count).map(x => x.i);
+    }
+    g.ended = true; g.result = { cause, capped, winners, tie: winners.length > 1, points: g.players.map(p => points(p.rack)), counts: g.players.map(p => p.rack.length), turns: g.turns, index: g.index };
+    session.lastResult = clone(g.result); s.games++; s.turns += g.turns; s[cause === 'out' ? 'out' : 'stalemate']++; if (capped) s.capped++;
+    if (winners.length > 1) { s.ties++; for (const i of winners) s.players[i].ties++; }
+    else { const w = s.players[winners[0]]; w.wins++; w[cause === 'out' ? 'out' : 'stalemate']++; }
+    g.players.forEach((p, i) => {
+      if (!winners.includes(i)) { const n = points(p.rack); s.loserPoints += n; s.loserCount++; s.players[i].loserPoints += n; s.players[i].losses++; }
+    });
+    return g.result;
+  }
+  function turn(session) {
+    let g = session.game;
+    if (g.ended) { session.game = newGame(session.config, g.index + 1); g = session.game; }
+    const pi = g.current, p = g.players[pi], answer = chooseMove(g, pi);
+    let move = answer.move, action, detail;
+    g.lastPlayed = []; p.passed = false;
+    const invalid = move && !validMove(g, pi, move);
+    if (invalid) move = null;
+    if (move) {
+      const played = new Set(move.played); p.rack = p.rack.filter(t => !played.has(t.id));
+      g.table = move.table; p.opened = true; g.consecutivePasses = 0; g.lastPlayed = move.played;
+      action = 'play';
+      detail = move.openingPoints !== undefined ? `Opened with ${move.count} tiles · ${move.openingPoints} points`
+        : `Played ${move.count} tile${move.count === 1 ? '' : 's'} · ${move.score} points`;
+      p.last = detail;
+    } else if (g.pool.length) {
+      p.rack.push(g.pool.pop()); g.consecutivePasses = 0; action = 'draw'; detail = invalid ? 'Invalid turn undone · drew 1' : 'Drew 1 tile'; p.last = detail;
+    } else {
+      g.consecutivePasses++; p.passed = true; action = 'pass'; detail = invalid ? 'Invalid turn undone · passed' : 'Passed'; p.last = detail;
+    }
+    g.turns++; g.search = { ...answer.diagnostics, mode: answer.mode, player: p.name };
+    g.log.unshift({ turn: g.turns, player: p.name, kind: p.kind, action, detail, mode: answer.mode }); if (g.log.length > 40) g.log.length = 40;
+    if (p.rack.length === 0) finish(session, 'out');
+    else if (g.turns >= 1000) finish(session, 'stalemate', true);
+    else if (!g.pool.length && g.consecutivePasses >= g.players.length) finish(session, 'stalemate');
+    if (!g.ended) g.current = (pi + 1) % g.players.length;
+    return session;
+  }
+  return { newGame, newStats, newSession, lineup, names:NAMES, solve, chooseMove, turn, finish, validSet, validMove, points, randomFor, retainsJoker };
+}
+if (typeof module !== 'undefined') module.exports = createRummikubEngine;
+
+</script>
+<script id="worker-source" type="text/plain">
+// The page embeds this alongside the exact same engine used by live play.
+let state, batchGame = false, sentTurn = -1, lastCheckpoint = 0;
+function checkpoint() {
+  if (state.game.turns === sentTurn || state.game.ended) return;
+  sentTurn = state.game.turns;
+  lastCheckpoint = performance.now();
+  postMessage({type:'checkpoint', game:state.game});
+}
+const E = createRummikubEngine(progress => {
+  if (batchGame) checkpoint();
+  const g = state.game;
+  postMessage({type:'progress', index:g.index, turn:g.turns+1, progress, player:g.players[g.current].name});
+});
+self.onmessage = event => {
+  try {
+    const m = event.data;
+    if (m.type === 'init') { state = m.session; return; }
+    if (m.type === 'step') {
+      if (state.game.ended) {
+        state.game = E.newGame(state.config,state.game.index+1);
+        postMessage({type:'begin',session:state});
+      }
+      E.turn(state);
+      postMessage({type:'done',session:state});
+      return;
+    }
+    if (m.type === 'game') {
+      // Statistics must describe just this game, even when resuming a board
+      // that was started in live play or by another worker.
+      batchGame = true;
+      state = m.game ? {config:m.config, game:m.game, stats:E.newStats(m.config), lastResult:null}
+        : E.newSession(m.config,m.index);
+      lastCheckpoint = performance.now();
+      sentTurn = state.game.turns;
+      while (!state.game.ended) {
+        E.turn(state);
+        if (performance.now()-lastCheckpoint > 200) checkpoint();
+      }
+      postMessage({type:'finished', game:state.game, stats:state.stats});
+    }
+  } catch (error) {
+    postMessage({type:'error', message:error.message || String(error)});
+  }
+};
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const engine = createRummikubEngine();
+const openingRule = 'Opens with the fewest tiles for 30+, then the lowest total. Saves rack jokers for a win.';
+const styles = {
+  H: { color:'var(--h)', description:openingRule+' Holds until it can go out.' },
+  D: { color:'var(--d)', description:'Plays as many tiles as possible. Breaks ties by removing the most rack points.' },
+  A: { color:'var(--a)', description:openingRule+' Plays the fewest loose tiles early, the most late, or one set to avoid drawing.' },
+  B: { color:'var(--b)', description:openingRule+' Then plays as many tiles as possible, including complete sets.' },
+  AH: { color:'var(--ah)', description:openingRule+' Holds until the pool empties. Then passes below average or plays the fewest tiles for the most points.' }
+};
+const colorNames = ['red','blue','black','orange'];
+const rates = [1,2,5,10,30,Infinity];
+const fmt = n => Number(n).toLocaleString();
+const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaults = engine.lineup({players:5});
+const seatInputs = defaults.map((kind,i)=>{
+  const seat = document.createElement('div'), n = i+1;
+  seat.className='seat';
+  seat.innerHTML=`<label for="strategy-${n}">Player ${n}</label><select id="strategy-${n}" aria-describedby="strategy-description-${n}"></select><p id="strategy-description-${n}"></p>`;
+  const select=seat.querySelector('select');
+  for (const [key,name] of Object.entries(engine.names)) select.add(new Option(name,key));
+  select.value=kind;
+  function describe(){
+    const style=styles[select.value];
+    seat.style.setProperty('--player',style.color);
+    seat.querySelector('p').textContent=style.description;
+  }
+  select.addEventListener('change',describe);
+  describe();
+  $('lineup').append(seat);
+  return select;
+});
+function showSeats(){
+  const players=Number($('players').value);
+  $('lineup').style.setProperty('--seats',players);
+  $('deal-field').hidden=players!==3;
+  seatInputs.forEach((input,i)=>{
+    input.disabled=i>=players;
+    input.parentElement.hidden=input.disabled;
+  });
+}
+function readSetup(){
+  const players=Number($('players').value);
+  // The old three-player Hybrid B deal used a separate seed sequence.
+  // Keep that replay option independent from each seat's current strategy.
+  const hybrid=players===3 ? $('deal-sequence').value : 'A';
+  return {seed:$('seed').value||'rummikub',players,hybrid,jokers:$('jokers').checked,
+    strategies:seatInputs.slice(0,players).map(input=>input.value)};
+}
+showSeats();
+let session = engine.newSession(readSetup());
+const workers = new Set();
+const cores = Math.max(1, navigator.hardwareConcurrency || 2);
+const autoWorkers = Math.min(4, cores > 2 ? cores-1 : cores);
+$('workers').options[0].textContent='Auto ('+autoWorkers+')';
+for (let n=1;n<=Math.min(8,cores);n++) $('workers').add(new Option(String(n),String(n)));
+let worker = null, workerURL = null, running = false, busy = false, turbo = false, timer = null, generation = 0, turnStart = 0;
+let batch = null, scoreTimer = null;
+function tileHTML(t, played = false) {
+  const joker = !!t.j, color = joker ? 'joker' : colorNames[t.c];
+  const assignment = joker && t.asN ? ` as ${colorNames[t.asC]} ${t.asN}` : '';
+  const title = joker ? `Joker${assignment}${t.asN ? '' : ' · 30 rack points'}` : `${colorNames[t.c]} ${t.n}`;
+  return `<span class="tile ${color}${played ? ' new-tile' : ''}" title="${title}" role="img" aria-label="${title}" data-color="${joker ? '' : color[0].toUpperCase()}">${joker ? '★' : t.n}${joker && t.asN ? `<span class="joker-as" style="color:var(--${colorNames[t.asC]})">${colorNames[t.asC][0].toUpperCase()}${t.asN}</span>` : ''}</span>`;
+}
+function resultText(r, detailed = false) {
+  const names = r.winners.map(i => session.game.players[i].name).join(' & ');
+  const outcome = r.tie ? `Tie: ${names}` : `${names} wins`;
+  return `${escapeHTML(outcome)} ${r.cause === 'out' ? 'by going out' : 'by stalemate'}${r.capped ? ' (safety cap)' : ''} · ${fmt(r.turns)} turns${detailed ? `<br>Rack points: ${r.points.map((v,i) => `${session.game.players[i].name} ${v}`).join(' · ')}` : ''}`;
+}
+function paintBoard() {
+  const g = session.game, p = g.players[g.current], newIDs = new Set(g.lastPlayed);
+  $('game-heading').innerHTML = `Game ${fmt(g.index + 1)} <span aria-hidden="true">/</span> ${g.ended ? 'Finished' : `Turn ${fmt(g.turns + 1)}`}`;
+  const tableCount = g.table.reduce((s,set) => s + set.tiles.length,0);
+  $('table-caption').textContent = `${g.ended ? 'Game complete' : `${p.name} ${g.turns ? 'to play' : 'starts'}`} · ${tableCount} tiles in ${g.table.length} sets${!g.pool.length ? ` · ${g.consecutivePasses}/${g.players.length} consecutive passes` : ''}`;
+  $('pool').textContent = g.pool.length ? `${g.pool.length} in pool` : 'POOL EMPTY'; $('pool').classList.toggle('empty',!g.pool.length);
+  $('table').innerHTML = g.table.length ? g.table.map(set => `<div class="table-set" data-kind="${set.kind}" aria-label="${set.kind}">${set.tiles.map(t => tileHTML(t,newIDs.has(t.id))).join('')}</div>`).join('') : '<div class="empty-table"><div class="ghost-tiles" aria-hidden="true"><i>5</i><i>6</i><i>7</i></div><p>The table is open.</p><small>Each player needs a first meld of at least 30 points.<br>Press Start to watch their strategies unfold.</small></div>';
+  $('racks').innerHTML = g.players.map((p,i) => {
+    const style = styles[p.kind], rack = p.rack.slice().sort((a,b) => (a.j-b.j) || a.c-b.c || a.n-b.n || a.id-b.id);
+    const current = !g.ended && g.current === i, winner = g.ended && g.result.winners.includes(i);
+    return `<article class="rack-card${current ? ' current' : ''}${winner ? ' winner' : ''}" style="--player:${style.color}" aria-label="${p.name} rack${current ? ', current player' : ''}"><div class="rack-head"><div class="rack-name"><span class="avatar">P${i+1}</span><h3>${engine.names[p.kind]}</h3></div><span class="rack-count mono">${p.rack.length} <small>tiles</small></span></div><div class="rack-desc"><span>${style.description}</span><span>${engine.points(p.rack)} points</span></div><div class="rack-tiles">${rack.length ? rack.map(t => tileHTML(t)).join('') : '<span class="muted small">Rack cleared.</span>'}</div><div class="rack-foot"><span>${p.opened ? 'Opened' : 'Needs 30-point opening'} · ${escapeHTML(p.last)}</span><span class="${p.passed ? 'pass-tag' : 'turn-tag'}">${winner ? (g.result.tie ? 'TIED' : 'WINNER') : p.passed ? 'PASS' : current ? 'TO PLAY' : ''}</span></div></article>`;
+  }).join('');
+  $('log').innerHTML = g.log.length ? g.log.map(row => `<div class="log-row"><span class="num">${row.turn}</span><strong style="color:${styles[row.kind].color}">${row.player}</strong><span>${escapeHTML(row.detail)}<br><span class="muted">${row.mode}</span></span></div>`).join('') : '<p class="muted small" style="padding:6px 0">Completed turns will appear here.</p>';
+  $('result-banner').classList.toggle('hidden',!g.ended); if(g.ended) $('result-banner').innerHTML = resultText(g.result,true);
+  $('config-summary').textContent = `Game setup & strategies · ${session.config.players} players · jokers ${session.config.jokers ? 'on' : 'off'} · seed ${session.config.seed}`+(session.config.hybrid==='B'?' · legacy deals':'');
+  $('seed-footer').textContent = `Seed: ${session.config.seed} · Game ${g.index + 1}`;
+  $('rules-footer').textContent = `${session.config.jokers ? 106 : 104} tiles · ${g.players.length} players · bots see only their rack and the table`;
+}
+function paintStats() {
+  const s = session.stats;
+  $('games').textContent = fmt(s.games);
+  $('win-rows').innerHTML = s.players.map((p,i) => {
+    const percent = s.games ? p.wins / s.games * 100 : 0;
+    return `<div class="win-row" style="--player:${styles[p.kind].color}"><div class="win-title"><strong>${session.game.players[i].name}</strong><span>${fmt(p.wins)} wins · ${percent.toFixed(1)}%</span></div><div class="bar-track" role="meter" aria-label="${session.game.players[i].name} win percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent.toFixed(1)}"><div class="bar-fill" style="width:${percent}%"></div></div><div class="win-breakdown"><span>${fmt(p.out)} out · ${fmt(p.stalemate)} stalemate</span><span>${p.ties} ties</span></div><div class="win-detail"><span>${s.games ? '95%: '+wilson(p.wins,s.games) : '95%: —'}</span><span>Rack when losing: ${p.losses ? (p.loserPoints/p.losses).toFixed(1) : '—'}</span></div></div>`;
+  }).join('');
+  $('out-count').textContent=fmt(s.out);$('stale-count').textContent=fmt(s.stalemate);$('tie-count').textContent=fmt(s.ties);$('cap-count').textContent=fmt(s.capped);
+  $('avg-turns').textContent=s.games ? (s.turns/s.games).toFixed(1) : '—';$('avg-points').textContent=s.loserCount ? (s.loserPoints/s.loserCount).toFixed(1) : '—';
+  $('last-result').classList.toggle('hidden',!session.lastResult);if(session.lastResult)$('last-result').innerHTML=`<strong>Last result · Game ${session.lastResult.index+1}</strong><br>${resultText(session.lastResult)}`;
+}
+function paint(){paintBoard();paintStats();}
+function setStatus(text, detail){$('status').textContent=text;if(detail!==undefined)$('search-info').textContent=detail;}
+function controls(){
+  $('start').disabled=running||busy;$('pause').disabled=!running&&!busy;$('step').disabled=running||busy;$('turbo').disabled=running||busy;
+  $('workers').disabled=turbo;$('turbo-count').disabled=turbo;
+  $('statusline').classList.toggle('running',running||busy);
+  $('start').textContent=batch && !turbo ? 'Live' : session.game.turns || session.stats.games ? 'Resume' : 'Start';
+  $('turbo').textContent=batch && !turbo ? 'Resume Turbo' : 'Turbo';
+}
+function stopWorker(){
+  generation++;
+  clearTimeout(timer);timer=null;
+  clearInterval(scoreTimer);scoreTimer=null;
+  if (batch && turbo) batch.elapsed += performance.now()-batch.started;
+  for (const w of workers) w.terminate();
+  workers.clear();worker=null;
+  if(workerURL)URL.revokeObjectURL(workerURL);
+  workerURL=null;
+  running=false;busy=false;turbo=false;controls();
+}
+function launchWorker(receive){
+  const gen=generation;
+  if (!workerURL) {
+    const code = $('engine-source').textContent + '\n' + $('worker-source').textContent;
+    workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  }
+  const w = new Worker(workerURL);
+  workers.add(w);
+  w.onerror=e=>{if(gen===generation)fail(e.message||'Worker failed. Try fewer workers.');};
+  w.onmessageerror=()=>{if(gen===generation)fail('Could not read a worker result.');};
+  w.onmessage=event=>{
+    if(gen!==generation)return;
+    const m=event.data;
+    if(m.type==='error'){fail(m.message);return;}
+    try{receive(m);}catch(error){fail(error.message);}
+  };
+  return w;
+}
+function createWorker(){
+  if(worker)return true;
+  try{
+    worker=launchWorker(m=>{
+      if(m.type==='progress'){
+        const p=m.progress;setStatus(m.player+' · '+p.phase.toLowerCase()+'…',fmt(p.nodes)+' search nodes · '+fmt(p.candidates)+' sets · best '+p.best+' tiles · '+(p.elapsed/1000).toFixed(1)+'s');return;
+      }
+      session=m.session;
+      if(m.type==='begin'){paint();return;}
+      if(m.type==='done'){
+        busy=false;paint();controls();const g=session.game;
+        const check = g.search.winRuledOut ? g.search.player+" couldn't go out · " : '';
+        const reuse = g.search.reusedPass ? 'No new play · ' : g.search.reused ? fmt(g.search.reused)+' sets reused · ' : '';
+        const parts = g.search.maxParts > 1 ? g.search.maxParts+' independent parts · ' : '';
+        setStatus(g.ended ? 'Game '+(g.index+1)+' finished' : g.players[g.current].name+' to play', check+reuse+parts+fmt(g.search.nodes)+' search nodes · '+(g.search.ms/1000).toFixed(2)+'s · exact');
+        if(running&&g.ended&&$('stop-at-end').checked){running=false;controls();setStatus('Game '+(g.index+1)+' finished · paused','Press Resume to deal the next game');}
+        else if(running){const rate=rates[Number($('speed').value)];timer=setTimeout(nextTurn,Math.max(0,(Number.isFinite(rate)?1000/rate:0)-(performance.now()-turnStart)));}
+      }
+    });
+    worker.postMessage({type:'init',session});return true;
+  }catch(error){fail(error.message);return false;}
+}
+
+// Keep completed games in contiguous ranges. A slow game can block the
+// scoreboard, but it never blocks other workers or creates a growing list
+// of boards. Only the last board and accumulated stats per range survive.
+function addStats(total,delta){
+  function addNumbers(to,from){
+    for(const key of Object.keys(from)) if(typeof from[key]==='number')to[key]+=from[key];
+  }
+  addNumbers(total,delta);
+  total.players.forEach((p,i)=>addNumbers(p,delta.players[i]));
+}
+function scoreGame(r,game,stats){
+  r.finished++;
+  r.ranges.push({first:game.index,game,stats});
+  r.ranges.sort((a,b)=>a.first-b.first);
+  for(let i=1;i<r.ranges.length;){
+    const left=r.ranges[i-1],right=r.ranges[i];
+    if(left.game.index+1!==right.first){i++;continue;}
+    addStats(left.stats,right.stats);
+    left.game=right.game;
+    r.ranges.splice(i,1);
+  }
+  if(r.ranges[0].first===r.commit){
+    const range=r.ranges.shift();
+    addStats(session.stats,range.stats);
+    session.game=range.game;
+    session.lastResult=range.game.result;
+    r.commit=range.game.index+1;
+  }
+}
+function elapsedSeconds(r){
+  return (r.elapsed+(turbo?performance.now()-r.started:0))/1000;
+}
+function workerLabel(n){return n+' worker'+(n===1?'':'s');}
+function batchRate(r){
+  const seconds=elapsedSeconds(r);
+  return seconds.toFixed(1)+'s · '+(seconds>0?r.finished/seconds:0).toFixed(1)+' games/sec';
+}
+function paintTurbo(){
+  const r=batch;
+  paintStats();
+  const waiting=r.finished-(r.commit-r.first);
+  $('progress').max=r.count;$('progress').value=r.finished;
+  $('turbo-text').textContent=fmt(r.finished)+' / '+fmt(r.count)+' games finished · '+batchRate(r);
+  if(!turbo){
+    $('turbo-note').textContent='Resume Turbo keeps all finished games. Live, Step or a new game count keeps only the games already scored.';
+    return;
+  }
+  $('turbo-note').textContent=waiting
+    ? fmt(waiting)+' finished ahead of game '+fmt(r.commit+1)+'. Scores update in game order.'
+    : 'The scoreboard updates in game order. The board will refresh when you pause or finish.';
+  const current=r.jobs.get(r.commit);
+  const detail=current?.progress;
+  const status='Turbo · '+workerLabel(r.size);
+  const info='Game '+fmt(r.commit+1);
+  setStatus(status,detail ? info+' · '+detail.player+' · turn '+detail.turn+' · '+fmt(detail.progress.nodes)+' nodes' : info+' · exact search');
+}
+function completeTurbo(){
+  const r=batch;
+  if(r.commit!==r.end || r.jobs.size || r.ranges.length)throw new Error('Incomplete game results.');
+  stopWorker();
+  batch=null;controls();paint();$('turbo-progress').classList.add('hidden');
+  setStatus('Turbo complete · '+fmt(r.count)+(r.count===1?' game':' games'),workerLabel(r.size)+' · '+batchRate(r));
+}
+function discardBatch(){
+  if(!batch)return;
+  batch=null;$('turbo-progress').classList.add('hidden');controls();
+}
+function pause(){
+  stopWorker();
+  const game=batch?.jobs.get(batch.commit)?.game;
+  if(game)session.game=game;
+  paint();
+  if(batch){
+    paintTurbo();
+    setStatus('Turbo paused',fmt(batch.count-batch.finished)+' games left · '+fmt(batch.commit-batch.first)+' scored in this run');
+  }else setStatus('Paused · ready to resume','An unfinished search restarts from the last completed turn');
+}
+function fail(message){
+  pause();
+  setStatus('Simulation stopped',message);$('search-info').classList.add('error');
+}
+function startTurbo(){
+  if(!$('turbo-count').reportValidity()||running||busy)return;
+  const count=Number($('turbo-count').value);
+  if(!Number.isInteger(count)||count<1)return;
+  stopWorker();
+  if(!batch || batch.count!==count){
+    const first=session.game.index+(session.game.ended?1:0);
+    batch={first,count,commit:first,next:first,end:first+count,finished:0,elapsed:0,jobs:new Map(),ranges:[]};
+    if(!session.game.ended){
+      batch.jobs.set(first,{index:first,game:session.game});
+      batch.next++;
+    }
+  }
+  const r=batch;
+  r.started=performance.now();
+  turbo=true;running=true;busy=true;controls();
+  $('search-info').classList.remove('error');
+  $('turbo-progress').classList.remove('hidden');
+  // Jobs already assigned when paused keep their index and latest checkpoint.
+  const resume=[...r.jobs.values()].sort((a,b)=>a.index-b.index);
+  function dispatch(slot){
+    let job=resume.shift();
+    if(!job){
+      if(r.next>=r.end)return;
+      job={index:r.next++,game:null};
+      r.jobs.set(job.index,job);
+    }
+    slot.job=job;
+    job.progress=null;
+    slot.worker.postMessage({type:'game',index:job.index,config:session.config,game:job.game});
+  }
+  function receive(slot,m){
+    const job=slot.job;
+    if(!job || (m.game?.index??m.index)!==job.index)throw new Error('Unexpected game number.');
+    if(m.type==='progress'){job.progress=m;return;}
+    if(m.type==='checkpoint'){job.game=m.game;job.progress=null;return;}
+    if(m.type!=='finished'||!m.game.ended||m.stats.games!==1||m.game.result.index!==job.index)
+      throw new Error('Invalid game result.');
+    r.jobs.delete(job.index);
+    slot.job=null;
+    scoreGame(r,m.game,m.stats);
+    if(r.finished===r.count){completeTurbo();return;}
+    dispatch(slot);
+  }
+  try{
+    const limit=Math.min(Number($('workers').value)||autoWorkers,r.count-r.finished);
+    for(let i=0;i<limit;i++){
+      const slot={};
+      try{slot.worker=launchWorker(m=>receive(slot,m));}
+      catch(error){if(!workers.size)throw error;break;}
+      dispatch(slot);
+    }
+    r.size=workers.size;
+    paintTurbo();
+    scoreTimer=setInterval(paintTurbo,250);
+  }catch(error){fail(error.message);}
+}
+function nextTurn(){
+  if(busy)return;
+  discardBatch();$('search-info').classList.remove('error');
+  clearTimeout(timer);timer=null;if(!createWorker())return;busy=true;turnStart=performance.now();controls();
+  const g=session.game;setStatus(`${g.ended ? 'Starting the next game' : g.players[g.current].name+' is searching'}…`,'Exact search · Pause stops an unfinished search');worker.postMessage({type:'step'});
+}
+function reset(){
+  if(!$('game-number').reportValidity()||!$('seed').reportValidity())return;
+  stopWorker();discardBatch();$('search-info').classList.remove('error');$('turbo-progress').classList.add('hidden');
+  const config=readSetup();
+  session=engine.newSession(config,Math.max(0,Number($('game-number').value||1)-1));paint();controls();setStatus('Ready to play','Exact search · no time limit');
+}
+$('start').addEventListener('click',()=>{running=true;nextTurn();});
+$('step').addEventListener('click',()=>{running=false;nextTurn();});
+$('pause').addEventListener('click',pause);
+$('reset').addEventListener('click',reset);$('apply').addEventListener('click',reset);
+$('players').addEventListener('change',showSeats);
+$('speed').addEventListener('input',()=>{const r=rates[Number($('speed').value)];$('speed-label').value=Number.isFinite(r)?`${r} turn${r===1?'':'s'}/sec`:'Instant';});
+$('turbo').addEventListener('click',startTurbo);
+// ---- Added for the public version: presets, shareable links, exports ----
+function wilson(k,n){
+  const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return (Math.max(0,c-h)*100).toFixed(1)+'–'+(Math.min(1,c+h)*100).toFixed(1)+'%';
+}
+const presets=[
+  {label:'Mixed table',lineup:['H','D','A','B'],game:1},
+  {label:'Four Hoarders',lineup:['H','H','H','H'],game:1},
+  {label:'Four Adaptive Hoarders',lineup:['AH','AH','AH','AH'],game:1},
+  {label:'One Adaptive vs three Hoarders',lineup:['AH','H','H','H'],game:1},
+  {label:'Replay Game 6 · Hoarders',lineup:['H','H','H','H'],game:6},
+  {label:'Replay Game 6 · Adaptive',lineup:['AH','AH','AH','AH'],game:6}
+];
+function setSetup({lineup,game=1,seed='rummikub',jokers=true,deals='A'}){
+  $('players').value=String(lineup.length);showSeats();
+  lineup.forEach((kind,i)=>{seatInputs[i].value=kind;seatInputs[i].dispatchEvent(new Event('change'));});
+  $('seed').value=seed;$('game-number').value=String(game);$('jokers').checked=jokers;$('deal-sequence').value=deals;
+}
+function setupKey(){const c=readSetup();return c.strategies.join(',')+'|'+$('game-number').value+'|'+c.seed+'|'+c.jokers;}
+function markPreset(){
+  const key=setupKey();
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
+}
+function setupURL(){
+  const c=readSetup(),q=new URLSearchParams({lineup:c.strategies.join(','),game:$('game-number').value});
+  if(c.seed!=='rummikub')q.set('seed',c.seed);if(!c.jokers)q.set('jokers','0');if(c.players===3&&c.hybrid==='B')q.set('deals','legacy');
+  return location.origin+location.pathname+'?'+q.toString().replace(/%2C/g,',');
+}
+function syncURL(){try{history.replaceState(null,'',setupURL());}catch(e){}markPreset();}
+for(const preset of presets){
+  const b=document.createElement('button');b.type='button';b.textContent=preset.label;
+  b.dataset.key=preset.lineup.join(',')+'|'+preset.game+'|rummikub|true';
+  b.addEventListener('click',()=>{setSetup(preset);reset();syncURL();});
+  $('presets').append(b);
+}
+$('apply').addEventListener('click',syncURL);$('reset').addEventListener('click',markPreset);
+$('copy-link').addEventListener('click',async()=>{
+  const url=setupURL(),btn=$('copy-link');
+  try{await navigator.clipboard.writeText(url);btn.textContent='Link copied';}catch(e){prompt('Copy this link:',url);}
+  setTimeout(()=>btn.textContent='Copy link to this setup',1600);
+});
+function download(name,type,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportName(ext){return 'rummikub-'+session.config.strategies.join('-').toLowerCase()+'-'+session.stats.games+'-games.'+ext;}
+$('export-json').addEventListener('click',()=>download(exportName('json'),'application/json',JSON.stringify({config:session.config,firstGame:Number($('game-number').value)||1,stats:session.stats},null,2)));
+$('export-csv').addEventListener('click',()=>{
+  const s=session.stats,rows=[['seat','strategy','games','wins','win_rate','win_rate_95_low','win_rate_95_high','won_by_going_out','won_on_points','ties','avg_rack_points_when_not_winning']];
+  s.players.forEach((p,i)=>{const r=s.games?wilson(p.wins,s.games).replace('%','').split('–'):['',''];
+    rows.push(['P'+(i+1),engine.names[p.kind],s.games,p.wins,s.games?(p.wins/s.games).toFixed(4):'',r[0],r[1],p.out,p.stalemate,p.ties,p.losses?(p.loserPoints/p.losses).toFixed(2):'']);});
+  download(exportName('csv'),'text/csv',rows.map(r=>r.join(',')).join('\n')+'\n');
+});
+(function fromURL(){
+  const q=new URLSearchParams(location.search),lineup=(q.get('lineup')||'').split(',').filter(k=>k in engine.names);
+  if(lineup.length>=2&&lineup.length<=5){
+    const game=Math.max(1,Math.min(1e9,parseInt(q.get('game'),10)||1));
+    setSetup({lineup,game,seed:(q.get('seed')||'rummikub').slice(0,160),jokers:q.get('jokers')!=='0',deals:q.get('deals')==='legacy'?'B':'A'});
+    reset();
+  }
+  markPreset();
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/),repo=location.pathname.split('/').filter(Boolean)[0];
+  if(m){const a=$('source-link');a.href='https://github.com/'+m[1]+(repo&&!repo.endsWith('.html')?'/'+repo:'/'+m[1]+'.github.io');a.hidden=false;}
+})();
+$('turbo-count').addEventListener('input',()=>{
+  if(batch&&!turbo){discardBatch();setStatus('Ready to continue','Scored games kept · new Turbo target');}
+});
+window.addEventListener('beforeunload',stopWorker);
+paint();controls();
+
+</script>
+</body>
+</html>
